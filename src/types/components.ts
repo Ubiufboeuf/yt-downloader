@@ -42,7 +42,7 @@ export interface SectionProps {
 
 export interface ThumbProps {
   hue: number
-  className?: string
+  class?: string
   children?: ComponentChildren
 }
 

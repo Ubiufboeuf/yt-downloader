@@ -45,12 +45,12 @@ export default function MediaSelection({ media, options, onChange }: SelectionPr
         value={scope}
         onChange={scope => onChange({ ...options, scope })}
         options={[
-          { value: 'one', label: 'Uno', icon: <Film className="size-4" /> },
-          { value: 'range', label: 'Rango', icon: <ListVideo className="size-4" /> },
+          { value: 'one', label: 'Uno', icon: <Film class="size-4" /> },
+          { value: 'range', label: 'Rango', icon: <ListVideo class="size-4" /> },
           {
             value: 'all',
             label: 'Completa',
-            icon: <InfinityIcon className="size-4" />,
+            icon: <InfinityIcon class="size-4" />,
             disabled: isMix,
             hint: isMix ? 'Los mixes se generan sin fin' : undefined
           }
@@ -103,7 +103,7 @@ export default function MediaSelection({ media, options, onChange }: SelectionPr
                 class={`grid w-full grid-cols-[2rem_64px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm transition ${color}`}
               >
                 <span class="font-mono text-xs text-muted-foreground">{position}</span>
-                <Thumb hue={item.hue} className="aspect-video rounded-md" />
+                <Thumb hue={item.hue} class="aspect-video rounded-md" />
                 <span class="truncate font-medium">{item.title}</span>
                 <span class="font-mono text-xs text-muted-foreground">{item.duration}</span>
               </button>

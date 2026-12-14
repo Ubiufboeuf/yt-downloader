@@ -1,6 +1,6 @@
 import type { ThumbProps } from '../types/components'
 
-export default function Thumb({ hue, className = '', children }: ThumbProps) {
+export default function Thumb({ hue, class: className = '', children }: ThumbProps) {
   const highlight = (hue + 40) % 360
   const shadow = (hue + 330) % 360
   const background = [

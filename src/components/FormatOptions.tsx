@@ -34,9 +34,9 @@ export default function FormatOptions({ options, onChange }: OptionsProps) {
           value={format}
           onChange={changeFormat}
           options={[
-            { value: 'av', label: 'Vídeo + audio', icon: <Film className="size-4" /> },
-            { value: 'audio', label: 'Solo audio', icon: <Music className="size-4" /> },
-            { value: 'video', label: 'Sin audio', icon: <VideoOff className="size-4" /> }
+            { value: 'av', label: 'Vídeo + audio', icon: <Film class="size-4" /> },
+            { value: 'audio', label: 'Solo audio', icon: <Music class="size-4" /> },
+            { value: 'video', label: 'Sin audio', icon: <VideoOff class="size-4" /> }
           ]}
         />
       </Section>

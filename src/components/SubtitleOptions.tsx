@@ -24,9 +24,9 @@ export default function SubtitleOptions({ options, onChange }: OptionsProps) {
         value={subtitles}
         onChange={subtitles => onChange({ ...options, subtitles })}
         options={[
-          { value: 'none', label: 'Sin subtítulos', icon: <X className="size-4" /> },
-          { value: 'embed', label: 'Incrustados', icon: <Subtitles className="size-4" />, disabled: format === 'audio' },
-          { value: 'file', label: 'Archivo aparte', icon: <Download className="size-4" /> }
+          { value: 'none', label: 'Sin subtítulos', icon: <X class="size-4" /> },
+          { value: 'embed', label: 'Incrustados', icon: <Subtitles class="size-4" />, disabled: format === 'audio' },
+          { value: 'file', label: 'Archivo aparte', icon: <Download class="size-4" /> }
         ]}
       />
       {subtitles !== 'none' && (

@@ -4,16 +4,16 @@ import type { DownloadButtonProps } from '../types/components'
 export default function DownloadButton({ selectedCount, enabled, progress, onClick }: DownloadButtonProps) {
   const downloading = progress !== null && progress < 100
   let label = 'Descargar'
-  let icon = <Download className="size-5" />
+  let icon = <Download class="size-5" />
 
   if (selectedCount > 1) label += ` ${selectedCount} elementos`
 
   if (downloading) {
     label = `${Math.floor(progress)}%`
-    icon = <Loader2 className="size-5 animate-spin" />
+    icon = <Loader2 class="size-5 animate-spin" />
   } else if (progress === 100) {
     label = 'Listo · descargar otra vez'
-    icon = <Check className="size-5" />
+    icon = <Check class="size-5" />
   }
 
   return (

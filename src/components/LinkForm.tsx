@@ -10,7 +10,7 @@ export default function LinkForm({ url, loading, onUrlChange, onAnalyze, onReset
       }}
       class="group relative flex items-center gap-2 rounded-3xl border bg-card p-2 shadow-[0_20px_60px_-25px_var(--blob-1)] backdrop-blur-xl focus-within:ring-4 focus-within:ring-ring/30"
     >
-      <Link2 className="ml-3 size-5 shrink-0 text-muted-foreground" />
+      <Link2 class="ml-3 size-5 shrink-0 text-muted-foreground" />
       <input
         value={url}
         onInput={event => onUrlChange(event.currentTarget.value)}
@@ -26,7 +26,7 @@ export default function LinkForm({ url, loading, onUrlChange, onAnalyze, onReset
           aria-label="Limpiar"
           class="grid size-8 place-items-center rounded-full text-muted-foreground hover:bg-muted"
         >
-          <X className="size-4" />
+          <X class="size-4" />
         </button>
       )}
       <button
@@ -35,7 +35,7 @@ export default function LinkForm({ url, loading, onUrlChange, onAnalyze, onReset
         disabled={!url.trim() || loading}
         class="inline-flex h-11 items-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:brightness-110 disabled:opacity-50"
       >
-        {loading ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
+        {loading ? <Loader2 class="size-4 animate-spin" /> : <ArrowRight class="size-4" />}
         <span class="hidden sm:inline">Analizar</span>
       </button>
     </form>

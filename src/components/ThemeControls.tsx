@@ -30,7 +30,7 @@ export default function ThemeControls({ dark, shape, onThemeToggle, onShapeChang
         aria-label={dark ? 'Tema claro' : 'Tema oscuro'}
         class="grid size-9 place-items-center rounded-full border bg-card backdrop-blur-xl transition hover:scale-105"
       >
-        {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        {dark ? <Sun class="size-4" /> : <Moon class="size-4" />}
       </button>
     </div>
   )
