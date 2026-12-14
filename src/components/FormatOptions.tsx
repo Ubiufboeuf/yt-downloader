@@ -79,6 +79,7 @@ export default function FormatOptions({ options, onChange }: OptionsProps) {
               </Chip>
             ))}
           </div>
+          <p class="text-xs text-muted-foreground">Se descarga la mejor resolución disponible hasta la mayor seleccionada.</p>
           {resolutions.length === 0 && (
             <p class="text-xs text-destructive">Elige al menos una resolución.</p>
           )}

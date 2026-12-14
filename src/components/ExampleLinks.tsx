@@ -1,4 +1,4 @@
-import { EXAMPLE_LINKS } from '../constants/demo'
+import { EXAMPLE_LINKS } from '../constants/examples'
 import type { ExampleLinksProps } from '../types/components'
 
 export default function ExampleLinks({ onSelect }: ExampleLinksProps) {

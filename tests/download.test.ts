@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { DEFAULT_DOWNLOAD_OPTIONS } from '../src/constants/download.ts'
-import { analyzeDemo } from '../src/services/demo.ts'
+import { analyzeDemo } from './fixtures/demo.ts'
 import { buildCommand, canDownload, getSelectedCount, isRangeValid } from '../src/services/download.ts'
 import type { DownloadOptions } from '../src/types/download.ts'
 
@@ -30,7 +30,7 @@ test('rejects invalid and fractional playlist ranges', () => {
 
 test('requires a range or individual selection for infinite mixes', () => {
   assert.equal(canDownload(mix, options()), false)
-  assert.equal(canDownload(mix, options({ scope: 'range', range: [1, 100] })), true)
+  assert.equal(canDownload(mix, options({ scope: 'range', range: [1, 100] })), false)
   assert.equal(canDownload(mix, options({ scope: 'one', pick: 0 })), false)
 })
 
@@ -68,4 +68,11 @@ test('uses a range, valid language codes and both subtitle sources', () => {
 test('quotes a URL with shell-sensitive characters for display', () => {
   const command = buildCommand('https://example.com/?x=\'$(test)\'', video, options())
   assert.ok(command.endsWith('-- \'https://example.com/?x=\'\\\'\'$(test)\'\\\'\'\''))
+})
+
+test('rejects forged or out-of-preview selections and unknown formats', () => {
+  assert.equal(canDownload(mix, options({ scope: 'one', pick: 26 })), false)
+  assert.equal(canDownload(video, options({ resolutions: ['9999p'] })), false)
+  assert.equal(canDownload(video, options({ audioFormat: '--exec' })), false)
+  assert.equal(canDownload(video, options({ languages: ['unknown'] })), false)
 })

@@ -14,13 +14,13 @@ export default function MediaCard({ media }: MediaCardProps) {
     durationLabel = media.duration
   } else if (isMix) {
     kindLabel = 'Mix automático'
-    durationLabel = '∞'
+    durationLabel = `${media.items.length} disponibles`
   }
 
   return (
     <article class="overflow-hidden rounded-3xl border bg-card backdrop-blur-xl">
       <div class="grid gap-5 p-4 sm:grid-cols-[240px_minmax(0,1fr)] sm:p-5">
-        <Thumb hue={media.hue} class="aspect-video rounded-2xl">
+        <Thumb thumbnail={media.thumbnail} hue={media.hue} class="aspect-video rounded-2xl">
           <span class="absolute bottom-2 right-2 rounded-md bg-foreground/80 px-1.5 py-0.5 font-mono text-[11px] text-background">
             {durationLabel}
           </span>

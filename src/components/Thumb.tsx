@@ -1,6 +1,6 @@
 import type { ThumbProps } from '../types/components'
 
-export default function Thumb({ hue, class: className = '', children }: ThumbProps) {
+export default function Thumb({ hue, thumbnail, class: className = '', children }: ThumbProps) {
   const highlight = (hue + 40) % 360
   const shadow = (hue + 330) % 360
   const background = [
@@ -11,6 +11,18 @@ export default function Thumb({ hue, class: className = '', children }: ThumbPro
 
   return (
     <div class={`relative overflow-hidden ${className}`} style={{ background }}>
+      {thumbnail && (
+        <img
+          src={thumbnail}
+          alt=""
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          class="absolute inset-0 size-full object-cover"
+          onError={event => {
+            event.currentTarget.style.display = 'none'
+          }}
+        />
+      )}
       {children}
     </div>
   )

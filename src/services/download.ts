@@ -1,75 +1,85 @@
-import { LANGUAGES } from '../constants/download.ts'
+import { AUDIO_FORMATS, LANGUAGES, RESOLUTIONS } from '../constants/download.ts'
 import type { DownloadOptions } from '../types/download.ts'
 import type { Media } from '../types/media.ts'
 
 export function getSelectedCount(media: Media, options: DownloadOptions): number {
   if (media.kind === 'video' || options.scope === 'one') return 1
   if (options.scope === 'all') return media.count ?? 0
-
   const [start, end] = options.range
   return Math.max(0, end - start + 1)
 }
 
 export function isRangeValid(media: Media, options: DownloadOptions): boolean {
   const [start, end] = options.range
-
+  const limit = media.count ?? media.items.length
   return Number.isInteger(start) && Number.isInteger(end)
-    && start >= 1 && end >= start
-    && (media.count === null || end <= media.count)
+    && start >= 1 && end >= start && end <= limit
 }
 
 export function canDownload(media: Media, options: DownloadOptions): boolean {
+  if (!options || !['one', 'range', 'all'].includes(options.scope)) return false
+  if (!['av', 'audio', 'video'].includes(options.format)) return false
+  if (!['none', 'embed', 'file'].includes(options.subtitles)) return false
+  if (!Array.isArray(options.resolutions) || !options.resolutions.every(value => RESOLUTIONS.includes(value))) return false
+  if (!AUDIO_FORMATS.includes(options.audioFormat)) return false
+  if (!Array.isArray(options.languages) || !options.languages.every(value => LANGUAGES.some(language => language.label === value))) return false
+  if (typeof options.autoSubtitles !== 'boolean') return false
+  if (!Array.isArray(options.range) || options.range.length !== 2) return false
   if (options.format !== 'audio' && options.resolutions.length === 0) return false
   if (options.subtitles !== 'none' && options.languages.length === 0) return false
   if (options.format === 'audio' && options.subtitles === 'embed') return false
   if (media.kind === 'video') return true
   if (options.scope === 'range') return isRangeValid(media, options)
-  if (options.scope === 'all') return media.kind !== 'mix'
-
-  return Number.isInteger(options.pick) && options.pick >= 1
-    && (media.count === null || options.pick <= media.count)
+  if (options.scope === 'all') return media.kind !== 'mix' && (media.count ?? 0) > 0
+  const limit = media.count ?? media.items.length
+  return Number.isInteger(options.pick) && options.pick >= 1 && options.pick <= limit
 }
 
-// POSIX shell quoting, for display only. Never execute this string as a shell command.
-function quoteArgument(value: string): string {
-  return `'${value.replaceAll("'", "'\\''")}'`
-}
-
-export function buildCommand(url: string, media: Media, options: DownloadOptions): string {
-  const args = ['yt-dlp']
+// Shared by Electron and the command preview. All elements are individual arguments,
+// not shell syntax. Multiple resolutions keep the original maximum-quality policy.
+export function buildDownloadArgs(url: string, media: Media, options: DownloadOptions): string[] {
+  if (!canDownload(media, options)) throw new Error('La configuración de descarga no es válida.')
+  const args = ['--ignore-config', '--no-overwrites']
 
   if (options.format === 'audio') {
     const [format, quality] = options.audioFormat.split(' · ')
-    args.push('-x', '--audio-format', format!)
+    args.push('-f', 'ba/b', '-x', '--audio-format', format!)
     if (quality) args.push('--audio-quality', quality)
   } else {
-    // Preserve the original preview's policy: use the highest selected resolution as a cap.
     const heights = options.resolutions.map(resolution => parseInt(resolution, 10))
-    const height = heights.length ? Math.max(...heights) : 1080
+    const height = Math.max(...heights)
     const video = `bv*[height<=${height}]`
     const selector = options.format === 'av' ? `${video}+ba/b[height<=${height}]` : `bv[height<=${height}]`
-    args.push('-f', quoteArgument(selector))
+    args.push('-f', selector)
   }
 
   if (media.kind === 'video') {
     args.push('--no-playlist')
-  } else if (options.scope === 'one') {
-    args.push('-I', String(options.pick))
-  } else if (options.scope === 'range') {
-    args.push('-I', options.range.join(':'))
+  } else {
+    args.push('--yes-playlist')
+    if (options.scope === 'one') args.push('-I', String(options.pick))
+    if (options.scope === 'range') args.push('-I', options.range.join(':'))
   }
 
   if (options.subtitles !== 'none') {
     args.push('--write-subs')
     if (options.autoSubtitles) args.push('--write-auto-subs')
-
     const codes = LANGUAGES.filter(language => options.languages.includes(language.label))
       .map(language => language.code)
     args.push('--sub-langs', codes.join(','))
-
     if (options.subtitles === 'embed') args.push('--embed-subs')
   }
 
-  args.push('--', quoteArgument(url))
-  return args.join(' ')
+  args.push('--', url)
+  return args
+}
+
+function quoteArgument(value: string): string {
+  if (/^[a-zA-Z0-9_./,:-]+$/.test(value)) return value
+  return `'${value.replaceAll("'", "'\\''")}'`
+}
+
+export function buildCommand(url: string, media: Media, options: DownloadOptions): string {
+  if (!canDownload(media, options)) return 'Selecciona una configuración válida.'
+  return ['yt-dlp', ...buildDownloadArgs(url, media, options).map(quoteArgument)].join(' ')
 }

@@ -3,6 +3,7 @@ export type MediaKind = 'video' | 'playlist' | 'mix'
 export interface MediaItem {
   title: string
   duration: string
+  thumbnail?: string
   hue: number
 }
 
@@ -14,6 +15,7 @@ export interface Media {
   duration: string
   views: string
   date: string
+  thumbnail?: string
   hue: number
   palette: number[]
   count: number | null

@@ -9,7 +9,7 @@ import Thumb from './Thumb'
 export default function MediaSelection({ media, options, onChange }: SelectionProps) {
   const { scope, range, pick } = options
   const [start, end] = range
-  const total = media.count
+  const total = media.count ?? media.items.length
   const isMix = media.kind === 'mix'
   const selectedCount = getSelectedCount(media, options)
 
@@ -58,7 +58,7 @@ export default function MediaSelection({ media, options, onChange }: SelectionPr
       />
       {isMix && (
         <p class="text-xs text-muted-foreground">
-          Este mix se genera bajo demanda y no tiene final, así que elige un rango.
+          Vista previa de los primeros elementos del mix. Elige uno o un rango disponible. YouTube puede cambiar el orden.
         </p>
       )}
       {scope === 'range' && (
@@ -67,6 +67,7 @@ export default function MediaSelection({ media, options, onChange }: SelectionPr
           <input
             type="number"
             min={1}
+            max={total}
             value={start}
             onInput={event => onChange({ ...options, range: [Number(event.currentTarget.value), end] })}
             class="w-20 rounded-xl border bg-background/60 px-3 py-2 font-mono"
@@ -76,13 +77,13 @@ export default function MediaSelection({ media, options, onChange }: SelectionPr
           <input
             type="number"
             min={1}
-            max={total ?? undefined}
+            max={total}
             value={end}
             onInput={event => onChange({ ...options, range: [start, Number(event.currentTarget.value)] })}
             class="w-20 rounded-xl border bg-background/60 px-3 py-2 font-mono"
             aria-label="Hasta"
           />
-          {total !== null && <span class="text-muted-foreground">de {total}</span>}
+          <span class="text-muted-foreground">de {total}</span>
           {!isRangeValid(media, options) && (
             <span class="text-xs font-semibold text-destructive">Rango no válido</span>
           )}
@@ -103,7 +104,7 @@ export default function MediaSelection({ media, options, onChange }: SelectionPr
                 class={`grid w-full grid-cols-[2rem_64px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm transition ${color}`}
               >
                 <span class="font-mono text-xs text-muted-foreground">{position}</span>
-                <Thumb hue={item.hue} class="aspect-video rounded-md" />
+                <Thumb thumbnail={item.thumbnail} hue={item.hue} class="aspect-video rounded-md" />
                 <span class="truncate font-medium">{item.title}</span>
                 <span class="font-mono text-xs text-muted-foreground">{item.duration}</span>
               </button>
@@ -111,7 +112,7 @@ export default function MediaSelection({ media, options, onChange }: SelectionPr
           )
         })}
         {isMix && (
-          <li class="py-2 text-center text-xs text-muted-foreground">… y sigue generándose</li>
+          <li class="py-2 text-center text-xs text-muted-foreground">… el mix puede seguir generándose</li>
         )}
       </ol>
     </Section>

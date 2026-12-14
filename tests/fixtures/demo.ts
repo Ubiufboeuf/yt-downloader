@@ -1,5 +1,5 @@
-import { DEMO_CHANNELS, DEMO_SITES, DEMO_TITLES } from '../constants/demo.ts'
-import type { Media, MediaKind } from '../types/media.ts'
+import { DEMO_CHANNELS, DEMO_SITES, DEMO_TITLES } from './demo-constants.ts'
+import type { Media, MediaKind } from '../../src/types/media.ts'
 
 // The same URL always produces the same fictional metadata and colors.
 function hashUrl(url: string): number {

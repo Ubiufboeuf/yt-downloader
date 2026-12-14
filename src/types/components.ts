@@ -41,6 +41,7 @@ export interface SectionProps {
 }
 
 export interface ThumbProps {
+  thumbnail?: string
   hue: number
   class?: string
   children?: ComponentChildren
@@ -49,6 +50,7 @@ export interface ThumbProps {
 export interface LinkFormProps {
   url: string
   loading: boolean
+  disabled?: boolean
   onUrlChange: (url: string) => void
   onAnalyze: () => void
   onReset: () => void
@@ -74,12 +76,16 @@ export interface SelectionProps extends OptionsProps {
 export interface DownloadPanelProps extends SelectionProps {
   url: string
   progress: number | null
+  downloading: boolean
+  status: string
+  onCancel: () => void
   onDownload: () => void
 }
 
 export interface DownloadButtonProps {
   selectedCount: number
   enabled: boolean
+  downloading: boolean
   progress: number | null
   onClick: () => void
 }

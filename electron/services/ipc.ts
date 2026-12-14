@@ -1,0 +1,85 @@
+import { app, ipcMain } from 'electron'
+import type { IpcMainInvokeEvent, WebContents } from 'electron'
+import { randomUUID } from 'node:crypto'
+import { IPC } from '../../shared/ipc.ts'
+import type { DownloadRequest } from '../../shared/ipc.ts'
+import { canDownload } from '../../src/services/download.ts'
+import { analyzeMedia } from './analyze.ts'
+import { downloadMedia } from './download.ts'
+import type { AnalysisSession, DownloadJob } from '../types/session.ts'
+
+const sessions = new Map<number, AnalysisSession>()
+const analyses = new Map<number, AbortController>()
+const jobs = new Map<number, DownloadJob>()
+const clients = new Set<number>()
+
+function verifySender(event: IpcMainInvokeEvent) {
+  // Only the local renderer's main frame may call these operations.
+  const frame = event.senderFrame
+  if (!clients.has(event.sender.id) || !frame || frame.parent !== null || new URL(frame.url).origin !== 'http://127.0.0.1:4321') {
+    throw new Error('Origen IPC no autorizado.')
+  }
+}
+
+export function watchClient(contents: WebContents) {
+  const id = contents.id
+  clients.add(id)
+  contents.once('destroyed', () => {
+    analyses.get(id)?.abort()
+    jobs.get(id)?.controller.abort()
+    analyses.delete(id)
+    sessions.delete(id)
+    jobs.delete(id)
+    clients.delete(id)
+  })
+}
+
+export function registerMediaHandlers() {
+  ipcMain.handle(IPC.downloadsPath, event => {
+    verifySender(event)
+    return app.getPath('downloads')
+  })
+
+  ipcMain.handle(IPC.analyze, async (event, input: string) => {
+    verifySender(event)
+    const id = event.sender.id
+    analyses.get(id)?.abort()
+    sessions.delete(id)
+    const controller = new AbortController()
+    analyses.set(id, controller)
+    try {
+      const result = await analyzeMedia(input, controller.signal)
+      if (controller.signal.aborted || !clients.has(id)) throw new Error('Análisis cancelado.')
+      const session = { id: randomUUID(), ...result }
+      sessions.set(id, session)
+      return { id: session.id, url: session.url, media: session.media }
+    } finally {
+      if (analyses.get(id) === controller) analyses.delete(id)
+    }
+  })
+
+  ipcMain.handle(IPC.download, async (event, request: DownloadRequest) => {
+    verifySender(event)
+    const sender = event.sender
+    const id = sender.id
+    const session = sessions.get(id)
+    if (!request || !session || request.analysisId !== session.id) throw new Error('Vuelve a analizar el enlace.')
+    if (typeof request.jobId !== 'string' || !canDownload(session.media, request.options)) throw new Error('Configuración no válida.')
+    if (jobs.has(id)) throw new Error('Ya hay una descarga activa.')
+    const controller = new AbortController()
+    jobs.set(id, { id: request.jobId, controller })
+    try {
+      return await downloadMedia(session.url, session.media, request.options, app.getPath('downloads'), controller.signal, (percent, message) => {
+        if (!sender.isDestroyed()) sender.send(IPC.progress, { jobId: request.jobId, percent, message })
+      })
+    } finally {
+      jobs.delete(id)
+    }
+  })
+
+  ipcMain.handle(IPC.cancel, (event, jobId: string) => {
+    verifySender(event)
+    const job = jobs.get(event.sender.id)
+    if (job?.id === jobId) job.controller.abort()
+  })
+}

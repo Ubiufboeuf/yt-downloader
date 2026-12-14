@@ -1,15 +1,14 @@
 import { Check, Download, Loader2 } from 'lucide-preact'
 import type { DownloadButtonProps } from '../types/components'
 
-export default function DownloadButton({ selectedCount, enabled, progress, onClick }: DownloadButtonProps) {
-  const downloading = progress !== null && progress < 100
+export default function DownloadButton({ selectedCount, enabled, progress, downloading, onClick }: DownloadButtonProps) {
   let label = 'Descargar'
   let icon = <Download class="size-5" />
 
   if (selectedCount > 1) label += ` ${selectedCount} elementos`
 
   if (downloading) {
-    label = `${Math.floor(progress)}%`
+    label = `${Math.floor(progress ?? 0)}%`
     icon = <Loader2 class="size-5 animate-spin" />
   } else if (progress === 100) {
     label = 'Listo · descargar otra vez'

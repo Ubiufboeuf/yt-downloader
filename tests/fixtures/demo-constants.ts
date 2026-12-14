@@ -1,10 +1,3 @@
-export const EXAMPLE_LINKS = [
-  { label: 'Vídeo', url: 'https://youtube.com/watch?v=dQw4w9WgXcQ' },
-  { label: 'Playlist', url: 'https://youtube.com/playlist?list=PL8dPuuaLjXtN' },
-  { label: 'Mix', url: 'https://youtube.com/watch?v=abc&list=RDabc' },
-  { label: 'Vimeo', url: 'https://vimeo.com/76979871' }
-]
-
 export const DEMO_SITES: [RegExp, string][] = [
   [/youtu\.?be/, 'YouTube'],
   [/vimeo/, 'Vimeo'],
