@@ -1,4 +1,6 @@
-import { app, BrowserWindow, Menu } from 'electron'
+import { app, BrowserWindow, Menu, ipcMain } from 'electron'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 Menu.setApplicationMenu(null)
 
@@ -14,7 +16,11 @@ function createWindow () {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      sandbox: true
+      sandbox: true,
+      preload: join(
+        fileURLToPath(new URL('.', import.meta.url)),
+        'preload.cjs'
+      ),
     }
   })
 
@@ -35,4 +41,8 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit()
   }
+})
+
+ipcMain.handle('get-downloads-path', () => {
+  return app.getPath('downloads')
 })

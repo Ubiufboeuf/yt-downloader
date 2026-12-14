@@ -7,12 +7,25 @@ import ExampleLinks from './ExampleLinks'
 import MediaSkeleton from './MediaSkeleton'
 import MediaCard from './MediaCard'
 import DownloadPanel from './DownloadPanel'
+import { useEffect } from 'preact/hooks'
+
+async function test () {
+  const path = await window.api.getDownloadsPath()
+
+  console.log(path)
+}
 
 export default function App() {
   const downloader = useDownloader()
   const { media, loading } = downloader
   const { dark, setDark, shape, setShape } = useTheme(media?.hue)
   const layout = media ? 'pb-24 pt-20' : 'flex min-h-screen flex-col justify-center pb-24'
+
+  useEffect(() => {
+    window.addEventListener('click', () => {
+      test()
+    })
+  }, [])
 
   return (
     <div class="relative isolate min-h-screen">
