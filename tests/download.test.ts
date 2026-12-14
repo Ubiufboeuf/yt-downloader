@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { DEFAULT_DOWNLOAD_OPTIONS } from '../src/constants/download.ts'
+import { analyzeDemo } from '../src/services/demo.ts'
+import { buildCommand, canDownload, getSelectedCount, isRangeValid } from '../src/services/download.ts'
+import type { DownloadOptions } from '../src/types/download.ts'
+
+const video = analyzeDemo('https://youtube.com/watch?v=abc')
+const playlist = analyzeDemo('https://youtube.com/playlist?list=abc')
+const mix = analyzeDemo('https://youtube.com/watch?v=abc&list=RDabc')
+
+function options (changes: Partial<DownloadOptions> = {}): DownloadOptions {
+  return { ...DEFAULT_DOWNLOAD_OPTIONS, ...changes }
+}
+
+test('counts selection by scope', () => {
+  assert.equal(getSelectedCount(video, options()), 1)
+  assert.equal(getSelectedCount(playlist, options()), playlist.count)
+  assert.equal(getSelectedCount(playlist, options({ scope: 'one', pick: 3 })), 1)
+  assert.equal(getSelectedCount(playlist, options({ scope: 'range', range: [2, 5] })), 4)
+})
+
+test('rejects invalid and fractional playlist ranges', () => {
+  assert.equal(isRangeValid(playlist, options({ range: [2, 1] })), false)
+  assert.equal(isRangeValid(playlist, options({ range: [0, 2] })), false)
+  assert.equal(isRangeValid(playlist, options({ range: [1.5, 3] })), false)
+  assert.equal(isRangeValid(playlist, options({ range: [1, 1000] })), false)
+  assert.equal(isRangeValid(playlist, options({ range: [1, 2] })), true)
+})
+
+test('requires a range or individual selection for infinite mixes', () => {
+  assert.equal(canDownload(mix, options()), false)
+  assert.equal(canDownload(mix, options({ scope: 'range', range: [1, 100] })), true)
+  assert.equal(canDownload(mix, options({ scope: 'one', pick: 0 })), false)
+})
+
+test('validates formats and subtitle settings', () => {
+  assert.equal(canDownload(video, options()), true)
+  assert.equal(canDownload(video, options({ resolutions: [] })), false)
+  assert.equal(canDownload(video, options({ format: 'audio', resolutions: [] })), true)
+  assert.equal(canDownload(video, options({ format: 'audio', subtitles: 'embed' })), false)
+  assert.equal(canDownload(video, options({ subtitles: 'file', languages: [] })), false)
+})
+
+test('builds video and audio commands', () => {
+  const url = 'https://example.com/video'
+  const videoCommand = buildCommand(url, video, options({ resolutions: ['480p', '1080p'] }))
+  assert.match(videoCommand, /height<=1080/)
+  assert.match(videoCommand, /--no-playlist/)
+  const audioCommand = buildCommand(url, video, options({ format: 'audio', audioFormat: 'mp3 · 320k' }))
+  assert.match(audioCommand, /--audio-format mp3 --audio-quality 320k/)
+})
+
+test('selects video-only streams for the no-audio format', () => {
+  const command = buildCommand('https://example.com/video', video, options({ format: 'video' }))
+  assert.match(command, /-f 'bv\[height<=1080\]'/)
+})
+
+test('uses a range, valid language codes and both subtitle sources', () => {
+  const command = buildCommand('https://example.com/list', playlist, options({
+    scope: 'range', range: [2, 4], subtitles: 'embed',
+    languages: ['Español', '日本語'], autoSubtitles: true
+  }))
+  assert.match(command, /-I 2:4/)
+  assert.match(command, /--write-subs --write-auto-subs --sub-langs es,ja --embed-subs/)
+})
+
+test('quotes a URL with shell-sensitive characters for display', () => {
+  const command = buildCommand('https://example.com/?x=\'$(test)\'', video, options())
+  assert.ok(command.endsWith('-- \'https://example.com/?x=\'\\\'\'$(test)\'\\\'\'\''))
+})

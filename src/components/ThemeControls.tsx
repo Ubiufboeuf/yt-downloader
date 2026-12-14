@@ -1,0 +1,37 @@
+import { Moon, Sun } from 'lucide-preact'
+import { SHAPES } from '../constants/theme'
+import type { ThemeControlsProps } from '../types/components'
+
+export default function ThemeControls({ dark, shape, onThemeToggle, onShapeChange }: ThemeControlsProps) {
+  return (
+    <div class="fixed right-4 top-4 z-10 flex items-center gap-2">
+      <div class="hidden items-center gap-0.5 rounded-full border bg-card p-1 backdrop-blur-xl sm:flex">
+        {SHAPES.map(option => {
+          const color = shape === option
+            ? 'bg-foreground text-background'
+            : 'text-muted-foreground hover:text-foreground'
+
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={shape === option}
+              onClick={() => onShapeChange(option)}
+              class={`rounded-full px-3 py-1 text-xs font-semibold transition ${color}`}
+            >
+              {option}
+            </button>
+          )
+        })}
+      </div>
+      <button
+        type="button"
+        onClick={onThemeToggle}
+        aria-label={dark ? 'Tema claro' : 'Tema oscuro'}
+        class="grid size-9 place-items-center rounded-full border bg-card backdrop-blur-xl transition hover:scale-105"
+      >
+        {dark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      </button>
+    </div>
+  )
+}
