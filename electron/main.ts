@@ -6,10 +6,10 @@ Menu.setApplicationMenu(null)
 
 function createWindow () {
   const window = new BrowserWindow({
-    width: 1200,
-    height: 800,
-    minWidth: 480,
-    minHeight: 600,
+    width: 1280,
+    height: 720,
+    minWidth: 360,
+    minHeight: 640,
     backgroundColor: '#101014',
     title: 'Descargar | yt-kit',
     autoHideMenuBar: true,
