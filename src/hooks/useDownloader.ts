@@ -4,6 +4,7 @@ import { canDownload } from '../services/download'
 import type { Media } from '../types/media'
 import type { DownloadOptions } from '../types/download'
 import { getErrorMessage } from '../services/errors'
+import type { DownloadContext } from '../../shared/yt-dlp'
 
 export function useDownloader () {
   const [url, setUrl] = useState('')
@@ -18,6 +19,7 @@ export function useDownloader () {
   const [error, setError] = useState('')
   const analysisVersionRef = useRef(0)
   const activeJobRef = useRef<string | null>(null)
+  const [downloadContext, setDownloadContext] = useState<DownloadContext>()
 
   useEffect(() => {
     const unsubscribe = window.api?.onDownloadProgress(update => {
@@ -45,6 +47,7 @@ export function useDownloader () {
     setProgress(null)
     setError('')
     setStatus('')
+    setDownloadContext(undefined)
   }
 
   function changeUrl (nextUrl: string) {
@@ -68,6 +71,7 @@ export function useDownloader () {
       const result = await window.api.analyze(target)
       if (version !== analysisVersionRef.current) return
       setMedia(result.media)
+      setDownloadContext(result.downloadContext)
       setAnalysisId(result.id)
       setAnalyzedUrl(result.url)
       setOptions(previous => ({
@@ -132,7 +136,7 @@ export function useDownloader () {
   }
 
   return {
-    url, changeUrl, analyzedUrl, media, loading, options, changeOptions,
+    url, changeUrl, analyzedUrl, media, loading, options, downloadContext, changeOptions,
     progress, downloading, status, error, analyze, reset, download, cancelDownload
   }
 }

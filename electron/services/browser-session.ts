@@ -94,9 +94,3 @@ export async function resolveBrowserSession (directory: string): Promise<string 
     ? `${session.browser}:${session.profile}`
     : session.browser
 }
-
-export function getBrowserSessionArgs (browser: string | null): string[] {
-  if (!browser) return []
-
-  return ['--cookies-from-browser', browser]
-}

@@ -1,6 +1,5 @@
 import { getMedia, isCollectionUrl, isMixUrl, normalizeMediaUrl } from './metadata.ts'
-import { YT_DLP_JS_RUNTIME } from '../../shared/yt-dlp.ts'
-import { getBrowserSessionArgs } from './browser-session.ts'
+import { YT_DLP_JS_RUNTIME, getBrowserSessionArgs } from '../../shared/yt-dlp.ts'
 import type { RawMetadata } from '../types/metadata.ts'
 import { getThumbnailColors } from './thumbnail-colors.ts'
 

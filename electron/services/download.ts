@@ -5,7 +5,6 @@ import type { DownloadOptions } from '../../src/types/download.ts'
 import type { Media } from '../../src/types/media.ts'
 import type { DownloadResult } from '../../shared/ipc.ts'
 import { createProgressReader, FILE_PREFIX, PROGRESS_PREFIX } from './progress.ts'
-import { getBrowserSessionArgs } from './browser-session.ts'
 
 export async function downloadMedia (
   url: string,
@@ -18,7 +17,10 @@ export async function downloadMedia (
 ): Promise<DownloadResult> {
   const { asyncSubprocess } = await import('@yt-dlx/kit')
   if (signal.aborted) throw new Error('Descarga cancelada.')
-  const args = buildDownloadArgs(url, media, options)
+  const args = buildDownloadArgs(url, media, options, {
+    browser,
+    directory
+  })
   const total = getSelectedCount(media, options)
   await mkdir(directory, { recursive: true })
   const reader = createProgressReader(total, report)
@@ -28,12 +30,10 @@ export async function downloadMedia (
   // Its current wrapper accepts a format but not these flags; use the Kit's
   // subprocess utility directly, still without a shell or arbitrary IPC commands.
   const executionArgs = [
-    '--newline', '--progress', '--no-simulate',
+    '--newline',
+    '--progress',
     '--progress-template', `download:${PROGRESS_PREFIX}%(progress._percent_str)s`,
     '--print', `after_move:${FILE_PREFIX}%(filepath)s`,
-    '-P', directory,
-    '-o', '%(title).180B [%(id)s].%(ext)s',
-    ...getBrowserSessionArgs(browser),
     ...args
   ]
 

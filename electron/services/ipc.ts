@@ -73,7 +73,15 @@ export function registerMediaHandlers () {
 
       sessions.set(id, session)
 
-      return { id: session.id, url: session.url, media: session.media }
+      return {
+        id: session.id,
+        url: session.url,
+        media: session.media,
+        downloadContext: {
+          browser: session.browser,
+          directory: app.getPath('downloads')
+        }
+      }
     } finally {
       if (analyses.get(id) === controller) analyses.delete(id)
     }

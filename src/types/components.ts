@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact'
 import type { Media } from './media'
 import type { DownloadOptions } from './download'
 import type { Shape } from './theme'
+import type { DownloadContext } from '../../shared/yt-dlp'
 
 export interface BackdropProps {
   shape: Shape
@@ -78,6 +79,7 @@ export interface DownloadPanelProps extends SelectionProps {
   progress: number | null
   downloading: boolean
   status: string
+  downloadContext?: DownloadContext
   onCancel: () => void
   onDownload: () => void
 }

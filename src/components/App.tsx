@@ -48,6 +48,7 @@ export default function App () {
               progress={downloader.progress}
               downloading={downloader.downloading}
               status={downloader.status}
+              downloadContext={downloader.downloadContext}
               onCancel={downloader.cancelDownload}
               onChange={downloader.changeOptions}
               onDownload={downloader.download}

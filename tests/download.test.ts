@@ -111,3 +111,20 @@ test('skips unavailable entries and deduplicates repeated URLs', () => {
 
   assert.deepEqual(args.slice(args.indexOf('--') + 1), [playlist.items[0]!.url])
 })
+
+test('includes the browser session and destination in the equivalent command', () => {
+  const command = buildCommand(
+    'https://www.youtube.com/watch?v=abc',
+    video,
+    options(),
+    {
+      browser: 'brave:Profile 1',
+      directory: '/home/user/Mis descargas'
+    }
+  )
+
+  assert.ok(command.includes('--cookies-from-browser \'brave:Profile 1\''))
+  assert.ok(command.includes('-P \'/home/user/Mis descargas\''))
+  assert.ok(command.includes('-o \'%(title).180B [%(id)s].%(ext)s\''))
+  assert.ok(command.endsWith('-- \'https://www.youtube.com/watch?v=abc\''))
+})

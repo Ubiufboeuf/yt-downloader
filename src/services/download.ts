@@ -1,7 +1,8 @@
 import { AUDIO_FORMATS, LANGUAGES, RESOLUTIONS } from '../constants/download.ts'
-import { YT_DLP_JS_RUNTIME } from '../../shared/yt-dlp.ts'
+import { YT_DLP_JS_RUNTIME, getBrowserSessionArgs } from '../../shared/yt-dlp.ts'
 import type { DownloadOptions } from '../types/download.ts'
 import type { Media } from '../types/media.ts'
+import type { DownloadContext } from '../../shared/yt-dlp.ts'
 
 function getSelectedItems (media: Media, options: DownloadOptions) {
   if (options.scope === 'one') {
@@ -61,13 +62,22 @@ export function canDownload (media: Media, options: DownloadOptions): boolean {
 
 // Shared by Electron and the command preview. All elements are individual arguments,
 // not shell syntax. Multiple resolutions keep the original maximum-quality policy.
-export function buildDownloadArgs (url: string, media: Media, options: DownloadOptions): string[] {
+export function buildDownloadArgs (url: string, media: Media, options: DownloadOptions, context?: DownloadContext): string[] {
   if (!canDownload(media, options)) throw new Error('La configuración de descarga no es válida.')
   const args = [
     '--ignore-config',
     '--no-overwrites',
     '--js-runtimes', YT_DLP_JS_RUNTIME
   ]
+
+  if (context) {
+    args.push(
+      '--no-simulate',
+      '-P', context.directory,
+      '-o', '%(title).180B [%(id)s].%(ext)s',
+      ...getBrowserSessionArgs(context.browser)
+    )
+  }
 
   if (options.format === 'audio') {
     const [format, quality] = options.audioFormat.split(' · ')
@@ -102,7 +112,10 @@ function quoteArgument (value: string): string {
   return `'${value.replaceAll('\'', '\'\\\'\'')}'`
 }
 
-export function buildCommand (url: string, media: Media, options: DownloadOptions): string {
+export function buildCommand (url: string, media: Media, options: DownloadOptions, context?: DownloadContext): string {
   if (!canDownload(media, options)) return 'Selecciona una configuración válida.'
-  return ['yt-dlp', ...buildDownloadArgs(url, media, options).map(quoteArgument)].join(' ')
+
+  const args = buildDownloadArgs(url, media, options, context)
+
+  return ['yt-dlp', ...args.map(quoteArgument)].join(' ')
 }

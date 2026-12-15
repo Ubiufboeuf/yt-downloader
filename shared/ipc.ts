@@ -1,6 +1,7 @@
 import type { Media } from '../src/types/media.ts'
 import type { DownloadOptions } from '../src/types/download.ts'
 import type { Browser, BrowserSession } from './browser-session.ts'
+import type { DownloadContext } from './yt-dlp.ts'
 
 export const IPC = {
   downloadsPath: 'get-downloads-path',
@@ -17,6 +18,7 @@ export interface AnalysisResult {
   id: string
   url: string
   media: Media
+  downloadContext: DownloadContext
 }
 
 export interface DownloadRequest {
