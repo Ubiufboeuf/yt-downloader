@@ -3,11 +3,7 @@ import { DEFAULT_DOWNLOAD_OPTIONS } from '../constants/download'
 import { canDownload } from '../services/download'
 import type { Media } from '../types/media'
 import type { DownloadOptions } from '../types/download'
-
-function getErrorMessage (error: unknown): string {
-  if (error instanceof Error) return error.message.replace(/^Error invoking remote method '[^']+': Error: /, '')
-  return 'Ocurrió un error inesperado.'
-}
+import { getErrorMessage } from '../services/errors'
 
 export function useDownloader () {
   const [url, setUrl] = useState('')

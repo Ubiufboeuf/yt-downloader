@@ -7,6 +7,7 @@ import ExampleLinks from './ExampleLinks'
 import MediaSkeleton from './MediaSkeleton'
 import MediaCard from './MediaCard'
 import DownloadPanel from './DownloadPanel'
+import ErrorNotice from './ErrorNotice'
 
 export default function App () {
   const downloader = useDownloader()
@@ -35,9 +36,7 @@ export default function App () {
         {!media && !loading && <ExampleLinks onSelect={downloader.changeUrl} />}
         {loading && <MediaSkeleton />}
         {downloader.error && (
-          <p role='alert' class='mt-4 whitespace-pre-wrap break-words rounded-2xl border border-destructive/30 bg-card p-3 text-sm text-destructive'>
-            {downloader.error}
-          </p>
+          <ErrorNotice key={downloader.error} error={downloader.error} />
         )}
         {media && (
           <div class='mt-6 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500'>
