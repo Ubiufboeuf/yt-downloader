@@ -8,7 +8,7 @@ const api: ElectronAPI = {
   download: request => ipcRenderer.invoke(IPC.download, request),
   cancelDownload: jobId => ipcRenderer.invoke(IPC.cancel, jobId),
   onDownloadProgress: callback => {
-    function listener(_event: Electron.IpcRendererEvent, progress: DownloadProgress) {
+    function listener (_event: Electron.IpcRendererEvent, progress: DownloadProgress) {
       callback(progress)
     }
     ipcRenderer.on(IPC.progress, listener)
@@ -16,7 +16,7 @@ const api: ElectronAPI = {
   },
   getBrowserSession: () => ipcRenderer.invoke(IPC.getBrowserSession),
   saveBrowserSession: session => ipcRenderer.invoke(IPC.saveBrowserSession, session),
-  getDefaultBrowser: () => ipcRenderer.invoke(IPC.getDefaultBrowser),
+  getDefaultBrowser: () => ipcRenderer.invoke(IPC.getDefaultBrowser)
 }
 
 contextBridge.exposeInMainWorld('api', api)

@@ -25,7 +25,7 @@ function createWindow () {
       preload: join(
         fileURLToPath(new URL('.', import.meta.url)),
         'preload.cjs'
-      ),
+      )
     }
   })
 

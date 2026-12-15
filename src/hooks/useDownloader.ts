@@ -4,12 +4,12 @@ import { canDownload } from '../services/download'
 import type { Media } from '../types/media'
 import type { DownloadOptions } from '../types/download'
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage (error: unknown): string {
   if (error instanceof Error) return error.message.replace(/^Error invoking remote method '[^']+': Error: /, '')
   return 'Ocurrió un error inesperado.'
 }
 
-export function useDownloader() {
+export function useDownloader () {
   const [url, setUrl] = useState('')
   const [analyzedUrl, setAnalyzedUrl] = useState('')
   const [analysisId, setAnalysisId] = useState('')
@@ -20,27 +20,28 @@ export function useDownloader() {
   const [downloading, setDownloading] = useState(false)
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
-  const analysisVersion = useRef(0)
-  const activeJob = useRef<string | null>(null)
+  const analysisVersionRef = useRef(0)
+  const activeJobRef = useRef<string | null>(null)
 
   useEffect(() => {
     const unsubscribe = window.api?.onDownloadProgress(update => {
-      if (update.jobId !== activeJob.current) return
+      if (update.jobId !== activeJobRef.current) return
       setProgress(previous => Math.max(previous ?? 0, update.percent))
       setStatus(update.message)
     })
     return () => {
-      analysisVersion.current++
+      // eslint-disable-next-line @eslint-react/exhaustive-deps -- Invalida el análisis vigente al desmontar el componente
+      analysisVersionRef.current++
       unsubscribe?.()
-      if (activeJob.current) {
-        void window.api?.cancelDownload(activeJob.current).catch(() => {})
-        activeJob.current = null
+      if (activeJobRef.current) {
+        void window.api?.cancelDownload(activeJobRef.current).catch(() => {})
+        activeJobRef.current = null
       }
     }
   }, [])
 
-  function clearResult() {
-    analysisVersion.current++
+  function clearResult () {
+    analysisVersionRef.current++
     setAnalyzedUrl('')
     setAnalysisId('')
     setLoading(false)
@@ -50,26 +51,26 @@ export function useDownloader() {
     setStatus('')
   }
 
-  function changeUrl(nextUrl: string) {
-    if (activeJob.current) return
+  function changeUrl (nextUrl: string) {
+    if (activeJobRef.current) return
     clearResult()
     setUrl(nextUrl)
   }
 
-  function reset() {
+  function reset () {
     changeUrl('')
   }
 
-  async function analyze() {
+  async function analyze () {
     const target = url.trim()
-    if (!target || loading || activeJob.current) return
+    if (!target || loading || activeJobRef.current) return
     clearResult()
-    const version = analysisVersion.current
+    const version = analysisVersionRef.current
     setLoading(true)
     try {
       if (!window.api) throw new Error('Abre la aplicación desde Electron para analizar enlaces.')
       const result = await window.api.analyze(target)
-      if (version !== analysisVersion.current) return
+      if (version !== analysisVersionRef.current) return
       setMedia(result.media)
       setAnalysisId(result.id)
       setAnalyzedUrl(result.url)
@@ -80,55 +81,55 @@ export function useDownloader() {
         range: [1, Math.max(1, Math.min(10, result.media.items.length))]
       }))
     } catch (error) {
-      if (version === analysisVersion.current) setError(getErrorMessage(error))
+      if (version === analysisVersionRef.current) setError(getErrorMessage(error))
     } finally {
-      if (version === analysisVersion.current) setLoading(false)
+      if (version === analysisVersionRef.current) setLoading(false)
     }
   }
 
-  function changeOptions(nextOptions: DownloadOptions) {
-    if (activeJob.current) return
+  function changeOptions (nextOptions: DownloadOptions) {
+    if (activeJobRef.current) return
     setOptions(nextOptions)
     setProgress(null)
     setStatus('')
     setError('')
   }
 
-  async function download() {
-    if (!media || !canDownload(media, options) || activeJob.current) return
+  async function download () {
+    if (!media || !canDownload(media, options) || activeJobRef.current) return
     if (!window.api) {
       setError('Abre la aplicación desde Electron para descargar archivos.')
       return
     }
     const jobId = crypto.randomUUID()
-    activeJob.current = jobId
+    activeJobRef.current = jobId
     setDownloading(true)
     setProgress(0)
     setStatus('Preparando descarga…')
     setError('')
     try {
       const result = await window.api.download({ analysisId, options, jobId })
-      if (activeJob.current !== jobId) return
+      if (activeJobRef.current !== jobId) return
       setProgress(100)
       setStatus(`${result.files.length} archivo(s) en ${result.directory}`)
     } catch (error) {
-      if (activeJob.current !== jobId) return
+      if (activeJobRef.current !== jobId) return
       setProgress(null)
       setStatus('')
       setError(getErrorMessage(error))
     } finally {
-      if (activeJob.current === jobId) {
-        activeJob.current = null
+      if (activeJobRef.current === jobId) {
+        activeJobRef.current = null
         setDownloading(false)
       }
     }
   }
 
-  async function cancelDownload() {
-    if (!activeJob.current || !window.api) return
+  async function cancelDownload () {
+    if (!activeJobRef.current || !window.api) return
     setStatus('Cancelando…')
     try {
-      await window.api.cancelDownload(activeJob.current)
+      await window.api.cancelDownload(activeJobRef.current)
     } catch (error) {
       setError(getErrorMessage(error))
     }

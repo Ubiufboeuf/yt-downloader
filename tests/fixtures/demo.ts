@@ -2,7 +2,7 @@ import { DEMO_CHANNELS, DEMO_SITES, DEMO_TITLES } from './demo-constants.ts'
 import type { Media, MediaKind } from '../../src/types/media.ts'
 
 // The same URL always produces the same fictional metadata and colors.
-function hashUrl(url: string): number {
+function hashUrl (url: string): number {
   let hash = 0
 
   for (const character of url) {
@@ -12,18 +12,18 @@ function hashUrl(url: string): number {
   return hash
 }
 
-function getMediaKind(url: string): MediaKind {
+function getMediaKind (url: string): MediaKind {
   if (/list=RD|start_radio|\/mix/i.test(url)) return 'mix'
   if (/list=|playlist|\/sets\/|\/album\//i.test(url)) return 'playlist'
   return 'video'
 }
 
-export function analyzeDemo(url: string): Media {
+export function analyzeDemo (url: string): Media {
   const hash = hashUrl(url)
   const kind = getMediaKind(url)
 
   // Reuse the original deterministic values for visual parity with the demo.
-  function value(max: number, shift = 0): number {
+  function value (max: number, shift = 0): number {
     return (hash >>> shift) % max
   }
 

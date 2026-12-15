@@ -1,6 +1,5 @@
-@import "tailwindcss" source(none);
+@import "tailwindcss";
 @import "tw-animate-css";
-@source "..";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -133,9 +132,11 @@
   animation: shimmer 1.6s linear infinite;
 }
 
+/* eslint-disable css/no-important -- Respeta la preferencia de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }
+/* eslint-enable css/no-important */

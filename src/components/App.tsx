@@ -8,14 +8,14 @@ import MediaSkeleton from './MediaSkeleton'
 import MediaCard from './MediaCard'
 import DownloadPanel from './DownloadPanel'
 
-export default function App() {
+export default function App () {
   const downloader = useDownloader()
   const { media, loading } = downloader
   const { dark, setDark, shape, setShape } = useTheme(media?.hue)
   const layout = media ? 'pb-24 pt-20' : 'flex min-h-screen flex-col justify-center pb-24'
 
   return (
-    <div class="relative isolate min-h-screen">
+    <div class='relative isolate min-h-screen'>
       <Backdrop shape={shape} />
       <ThemeControls
         dark={dark}
@@ -35,12 +35,12 @@ export default function App() {
         {!media && !loading && <ExampleLinks onSelect={downloader.changeUrl} />}
         {loading && <MediaSkeleton />}
         {downloader.error && (
-          <p role="alert" class="mt-4 whitespace-pre-wrap break-words rounded-2xl border border-destructive/30 bg-card p-3 text-sm text-destructive">
+          <p role='alert' class='mt-4 whitespace-pre-wrap break-words rounded-2xl border border-destructive/30 bg-card p-3 text-sm text-destructive'>
             {downloader.error}
           </p>
         )}
         {media && (
-          <div class="mt-6 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div class='mt-6 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500'>
             <MediaCard media={media} />
             <DownloadPanel
               media={media}

@@ -2,13 +2,13 @@
 export const PROGRESS_PREFIX = 'DESCARGAR_PROGRESS:'
 export const FILE_PREFIX = 'DESCARGAR_FILE:'
 
-export function createProgressReader(total: number, report: (percent: number, message: string) => void) {
+export function createProgressReader (total: number, report: (percent: number, message: string) => void) {
   let stdoutBuffer = ''
   let stderrBuffer = ''
   let currentPercent = 0
   const files: string[] = []
 
-  function readLine(line: string) {
+  function readLine (line: string) {
     if (line.startsWith(FILE_PREFIX)) {
       const path = line.slice(FILE_PREFIX.length).trim()
       if (path) files.push(path)
@@ -26,22 +26,22 @@ export function createProgressReader(total: number, report: (percent: number, me
     report(percent, `Procesando ${Math.min(files.length + 1, total)} de ${total}`)
   }
 
-  function readChunk(buffer: string, chunk: string): string {
+  function readChunk (buffer: string, chunk: string): string {
     const lines = (buffer + chunk).split(/[\r\n]+/)
     const remaining = lines.pop() ?? ''
     for (const line of lines) readLine(line)
     return remaining
   }
 
-  function push(chunk: string) {
+  function push (chunk: string) {
     stdoutBuffer = readChunk(stdoutBuffer, chunk)
   }
 
-  function pushStderr(chunk: string) {
+  function pushStderr (chunk: string) {
     stderrBuffer = readChunk(stderrBuffer, chunk)
   }
 
-  function finish() {
+  function finish () {
     if (stdoutBuffer) readLine(stdoutBuffer)
     if (stderrBuffer) readLine(stderrBuffer)
     stdoutBuffer = ''

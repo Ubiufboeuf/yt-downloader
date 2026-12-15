@@ -3,10 +3,10 @@ import { SHAPES } from '../constants/theme'
 import type { ThemeControlsProps } from '../types/components'
 import BrowserSessionSettings from './BrowserSessionSettings'
 
-export default function ThemeControls({ dark, shape, onThemeToggle, onShapeChange }: ThemeControlsProps) {
+export default function ThemeControls ({ dark, shape, onThemeToggle, onShapeChange }: ThemeControlsProps) {
   return (
-    <div class="fixed right-4 top-4 z-10 flex items-center gap-2">
-      <div class="hidden items-center gap-0.5 rounded-full border bg-card p-1 backdrop-blur-xl sm:flex">
+    <div class='fixed right-4 top-4 z-10 flex items-center gap-2'>
+      <div class='hidden items-center gap-0.5 rounded-full border bg-card p-1 backdrop-blur-xl sm:flex'>
         {SHAPES.map(option => {
           const color = shape === option
             ? 'bg-foreground text-background'
@@ -15,7 +15,7 @@ export default function ThemeControls({ dark, shape, onThemeToggle, onShapeChang
           return (
             <button
               key={option}
-              type="button"
+              type='button'
               aria-pressed={shape === option}
               onClick={() => onShapeChange(option)}
               class={`rounded-full px-3 py-1 text-xs font-semibold transition ${color}`}
@@ -26,12 +26,12 @@ export default function ThemeControls({ dark, shape, onThemeToggle, onShapeChang
         })}
       </div>
       <button
-        type="button"
+        type='button'
         onClick={onThemeToggle}
         aria-label={dark ? 'Tema claro' : 'Tema oscuro'}
-        class="grid size-9 place-items-center rounded-full border bg-card backdrop-blur-xl transition hover:scale-105"
+        class='grid size-9 place-items-center rounded-full border bg-card backdrop-blur-xl transition hover:scale-105'
       >
-        {dark ? <Sun class="size-4" /> : <Moon class="size-4" />}
+        {dark ? <Sun class='size-4' /> : <Moon class='size-4' />}
       </button>
 
       <BrowserSessionSettings />

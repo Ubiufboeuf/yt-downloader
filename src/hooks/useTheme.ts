@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks'
 import { DEFAULT_HUE, SHAPES } from '../constants/theme'
 import type { Shape } from '../types/theme'
 
-export function useTheme(hue = DEFAULT_HUE) {
+export function useTheme (hue = DEFAULT_HUE) {
   const [dark, setDark] = useState(false)
   const [shape, setShape] = useState<Shape>('Orbes')
   const [ready, setReady] = useState(false)

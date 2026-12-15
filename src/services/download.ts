@@ -3,21 +3,21 @@ import { YT_DLP_JS_RUNTIME } from '../../shared/yt-dlp.ts'
 import type { DownloadOptions } from '../types/download.ts'
 import type { Media } from '../types/media.ts'
 
-export function getSelectedCount(media: Media, options: DownloadOptions): number {
+export function getSelectedCount (media: Media, options: DownloadOptions): number {
   if (media.kind === 'video' || options.scope === 'one') return 1
   if (options.scope === 'all') return media.count ?? 0
   const [start, end] = options.range
   return Math.max(0, end - start + 1)
 }
 
-export function isRangeValid(media: Media, options: DownloadOptions): boolean {
+export function isRangeValid (media: Media, options: DownloadOptions): boolean {
   const [start, end] = options.range
   const limit = media.count ?? media.items.length
   return Number.isInteger(start) && Number.isInteger(end)
     && start >= 1 && end >= start && end <= limit
 }
 
-export function canDownload(media: Media, options: DownloadOptions): boolean {
+export function canDownload (media: Media, options: DownloadOptions): boolean {
   if (!options || !['one', 'range', 'all'].includes(options.scope)) return false
   if (!['av', 'audio', 'video'].includes(options.format)) return false
   if (!['none', 'embed', 'file'].includes(options.subtitles)) return false
@@ -38,7 +38,7 @@ export function canDownload(media: Media, options: DownloadOptions): boolean {
 
 // Shared by Electron and the command preview. All elements are individual arguments,
 // not shell syntax. Multiple resolutions keep the original maximum-quality policy.
-export function buildDownloadArgs(url: string, media: Media, options: DownloadOptions): string[] {
+export function buildDownloadArgs (url: string, media: Media, options: DownloadOptions): string[] {
   if (!canDownload(media, options)) throw new Error('La configuración de descarga no es válida.')
   const args = [
     '--ignore-config',
@@ -79,12 +79,12 @@ export function buildDownloadArgs(url: string, media: Media, options: DownloadOp
   return args
 }
 
-function quoteArgument(value: string): string {
+function quoteArgument (value: string): string {
   if (/^[a-zA-Z0-9_./,:-]+$/.test(value)) return value
-  return `'${value.replaceAll("'", "'\\''")}'`
+  return `'${value.replaceAll('\'', '\'\\\'\'')}'`
 }
 
-export function buildCommand(url: string, media: Media, options: DownloadOptions): string {
+export function buildCommand (url: string, media: Media, options: DownloadOptions): string {
   if (!canDownload(media, options)) return 'Selecciona una configuración válida.'
   return ['yt-dlp', ...buildDownloadArgs(url, media, options).map(quoteArgument)].join(' ')
 }

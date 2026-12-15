@@ -10,7 +10,7 @@ export const IPC = {
   cancel: 'media:cancel',
   getBrowserSession: 'session:get',
   saveBrowserSession: 'session:save',
-  getDefaultBrowser: 'session:default-browser',
+  getDefaultBrowser: 'session:default-browser'
 } as const
 
 export interface AnalysisResult {

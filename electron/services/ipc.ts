@@ -31,7 +31,7 @@ function verifySender (event: IpcMainInvokeEvent) {
     throw new Error('Origen IPC no autorizado.')
   }
 }
-export function watchClient(contents: WebContents) {
+export function watchClient (contents: WebContents) {
   const id = contents.id
   clients.add(id)
   contents.once('destroyed', () => {
@@ -44,7 +44,7 @@ export function watchClient(contents: WebContents) {
   })
 }
 
-export function registerMediaHandlers() {
+export function registerMediaHandlers () {
   ipcMain.handle(IPC.downloadsPath, event => {
     verifySender(event)
     return app.getPath('downloads')

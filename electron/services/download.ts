@@ -6,7 +6,7 @@ import type { Media } from '../../src/types/media.ts'
 import type { DownloadResult } from '../../shared/ipc.ts'
 import { createProgressReader, FILE_PREFIX, PROGRESS_PREFIX } from './progress.ts'
 
-export async function downloadMedia(
+export async function downloadMedia (
   url: string,
   media: Media,
   options: DownloadOptions,

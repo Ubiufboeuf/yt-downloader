@@ -1,7 +1,7 @@
 import type { Media, MediaKind } from '../../src/types/media.ts'
 import type { RawMetadata } from '../types/metadata.ts'
 
-export function validateUrl(value: string): string {
+export function validateUrl (value: string): string {
   if (typeof value !== 'string' || value.length > 8192) throw new Error('Enlace no válido.')
   let url: URL
   try {
@@ -17,7 +17,7 @@ export function validateUrl(value: string): string {
 
 // A bare YouTube channel may return nested tabs rather than a list of videos.
 // The Videos tab matches the existing flat selection UI.
-export function normalizeMediaUrl(input: string): string {
+export function normalizeMediaUrl (input: string): string {
   const url = new URL(validateUrl(input))
   const isYoutube = /(^|\.)youtube\.com$/.test(url.hostname)
   const isChannel = /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)\/?$/.test(url.pathname)
@@ -25,25 +25,25 @@ export function normalizeMediaUrl(input: string): string {
   return url.href
 }
 
-export function isMixUrl(value: string): boolean {
+export function isMixUrl (value: string): boolean {
   const url = new URL(value)
   const youtube = /(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname)
   return youtube && (url.searchParams.get('list') ?? '').startsWith('RD')
 }
 
-export function isCollectionUrl(value: string): boolean {
+export function isCollectionUrl (value: string): boolean {
   const url = new URL(value)
   return url.searchParams.has('list') || /\/(@[^/]+|channel|c|user|playlist|playlists|sets|album)(\/|$)/i.test(url.pathname)
 }
 
-function getHue(value: string): number {
+function getHue (value: string): number {
   // A stable fallback color; actual thumbnail color extraction is a future improvement.
   let hash = 0
   for (const character of value) hash = (hash * 31 + character.charCodeAt(0)) >>> 0
   return hash % 360
 }
 
-export function formatDuration(seconds?: number): string {
+export function formatDuration (seconds?: number): string {
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0) return '—'
   const total = Math.floor(seconds)
   const hours = Math.floor(total / 3600)
@@ -53,7 +53,7 @@ export function formatDuration(seconds?: number): string {
   return `${minutes}:${rest}`
 }
 
-function formatDate(info: RawMetadata): string {
+function formatDate (info: RawMetadata): string {
   const date = info.upload_date ?? info.release_date
   if (date && /^\d{8}$/.test(date)) return `${date.slice(6)} / ${date.slice(4, 6)} / ${date.slice(0, 4)}`
   if (typeof info.timestamp === 'number' && Number.isFinite(info.timestamp)) {
@@ -63,14 +63,14 @@ function formatDate(info: RawMetadata): string {
   return '—'
 }
 
-function getThumbnail(info: RawMetadata): string | undefined {
+function getThumbnail (info: RawMetadata): string | undefined {
   const thumbnails = info.thumbnails ?? []
   const candidate = info.thumbnail ?? thumbnails.at(-1)?.url
   if (!candidate) return undefined
   try { return validateUrl(candidate) } catch { return undefined }
 }
 
-export function getMedia(info: RawMetadata, url: string): Media {
+export function getMedia (info: RawMetadata, url: string): Media {
   if (!info || typeof info !== 'object' || (!info.title && !Array.isArray(info.entries))) {
     throw new Error('yt-dlp no devolvió metadatos válidos.')
   }
