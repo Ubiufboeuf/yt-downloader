@@ -37,6 +37,7 @@ export async function downloadMedia(
   report(0, 'Preparando descarga…')
   const result = await asyncSubprocess('yt-dlp', executionArgs, {
     signal,
+    killProcessTree: true,
     onStdout: reader.push,
     onStderr: reader.pushStderr
   })

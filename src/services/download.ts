@@ -1,4 +1,5 @@
 import { AUDIO_FORMATS, LANGUAGES, RESOLUTIONS } from '../constants/download.ts'
+import { YT_DLP_JS_RUNTIME } from '../../shared/yt-dlp.ts'
 import type { DownloadOptions } from '../types/download.ts'
 import type { Media } from '../types/media.ts'
 
@@ -39,7 +40,11 @@ export function canDownload(media: Media, options: DownloadOptions): boolean {
 // not shell syntax. Multiple resolutions keep the original maximum-quality policy.
 export function buildDownloadArgs(url: string, media: Media, options: DownloadOptions): string[] {
   if (!canDownload(media, options)) throw new Error('La configuración de descarga no es válida.')
-  const args = ['--ignore-config', '--no-overwrites']
+  const args = [
+    '--ignore-config',
+    '--no-overwrites',
+    '--js-runtimes', YT_DLP_JS_RUNTIME
+  ]
 
   if (options.format === 'audio') {
     const [format, quality] = options.audioFormat.split(' · ')
