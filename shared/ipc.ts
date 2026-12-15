@@ -1,6 +1,6 @@
 import type { Media } from '../src/types/media.ts'
 import type { DownloadOptions } from '../src/types/download.ts'
-import type { BrowserSession } from './browser-session.ts'
+import type { Browser, BrowserSession } from './browser-session.ts'
 
 export const IPC = {
   downloadsPath: 'get-downloads-path',
@@ -10,6 +10,7 @@ export const IPC = {
   cancel: 'media:cancel',
   getBrowserSession: 'session:get',
   saveBrowserSession: 'session:save',
+  getDefaultBrowser: 'session:default-browser',
 } as const
 
 export interface AnalysisResult {
@@ -43,4 +44,5 @@ export interface ElectronAPI {
   onDownloadProgress: (callback: (progress: DownloadProgress) => void) => () => void
   getBrowserSession: () => Promise<BrowserSession>
   saveBrowserSession: (session: BrowserSession) => Promise<BrowserSession>
+  getDefaultBrowser: () => Promise<Browser | null>
 }

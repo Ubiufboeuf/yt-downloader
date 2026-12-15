@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-preact'
 import { SHAPES } from '../constants/theme'
 import type { ThemeControlsProps } from '../types/components'
+import BrowserSessionSettings from './BrowserSessionSettings'
 
 export default function ThemeControls({ dark, shape, onThemeToggle, onShapeChange }: ThemeControlsProps) {
   return (
@@ -32,6 +33,8 @@ export default function ThemeControls({ dark, shape, onThemeToggle, onShapeChang
       >
         {dark ? <Sun class="size-4" /> : <Moon class="size-4" />}
       </button>
+
+      <BrowserSessionSettings />
     </div>
   )
 }

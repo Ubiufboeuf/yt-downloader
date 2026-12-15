@@ -15,7 +15,8 @@ const api: ElectronAPI = {
     return () => ipcRenderer.removeListener(IPC.progress, listener)
   },
   getBrowserSession: () => ipcRenderer.invoke(IPC.getBrowserSession),
-  saveBrowserSession: session => ipcRenderer.invoke(IPC.saveBrowserSession, session)
+  saveBrowserSession: session => ipcRenderer.invoke(IPC.saveBrowserSession, session),
+  getDefaultBrowser: () => ipcRenderer.invoke(IPC.getDefaultBrowser),
 }
 
 contextBridge.exposeInMainWorld('api', api)

@@ -9,6 +9,7 @@ import { downloadMedia } from './download.ts'
 import type { AnalysisSession, DownloadJob } from '../types/session.ts'
 import { isTrustedFrontend } from './frontend.ts'
 import { readBrowserSession, saveBrowserSession } from './browser-session.ts'
+import { getDefaultBrowser } from './default-browser.ts'
 
 const sessions = new Map<number, AnalysisSession>()
 const analyses = new Map<number, AbortController>()
@@ -102,5 +103,11 @@ export function registerMediaHandlers() {
     verifySender(event)
 
     return saveBrowserSession(app.getPath('userData'), session)
+  })
+
+  ipcMain.handle(IPC.getDefaultBrowser, event => {
+    verifySender(event)
+
+    return getDefaultBrowser()
   })
 }
