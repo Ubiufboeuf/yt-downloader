@@ -28,6 +28,7 @@
     "astro": "5.13.0",
     "lucide-preact": "0.468.0",
     "preact": "10.27.0",
+    "sharp": "0.35.6",
     "tailwindcss": "4.1.0",
     "tw-animate-css": "1.3.4"
   },

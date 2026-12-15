@@ -13,10 +13,10 @@ export default function App () {
   const downloader = useDownloader()
   const { media, loading } = downloader
   const { dark, setDark, shape, setShape } = useTheme(media?.hue)
-  const layout = media ? 'pb-24 pt-20' : 'flex min-h-screen flex-col justify-center pb-24'
+  const layout = media ? 'pb-24 pt-20' : 'flex min-h-full flex-col justify-center pb-24'
 
   return (
-    <div class='relative isolate min-h-screen'>
+    <div class='relative isolate h-dvh overflow-x-hidden overflow-y-auto'>
       <Backdrop shape={shape} />
       <ThemeControls
         dark={dark}

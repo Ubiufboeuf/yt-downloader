@@ -115,6 +115,10 @@
     font-family: var(--font-sans);
     transition: background-color .6s ease;
   }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
 }
 
 @property --dom-h { syntax: "<number>"; inherits: true; initial-value: 285; }

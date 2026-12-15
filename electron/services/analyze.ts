@@ -2,6 +2,7 @@ import { getMedia, isCollectionUrl, isMixUrl, normalizeMediaUrl } from './metada
 import { YT_DLP_JS_RUNTIME } from '../../shared/yt-dlp.ts'
 import { getBrowserSessionArgs } from './browser-session.ts'
 import type { RawMetadata } from '../types/metadata.ts'
+import { getThumbnailColors } from './thumbnail-colors.ts'
 
 export async function analyzeMedia (input: string, signal: AbortSignal, browser: string | null) {
   const url = normalizeMediaUrl(input)
@@ -54,5 +55,18 @@ export async function analyzeMedia (input: string, signal: AbortSignal, browser:
 
   if (signal.aborted) throw new Error('Análisis cancelado.')
 
-  return { url, media: getMedia(info, url) }
+  const media = getMedia(info, url)
+
+  if (media.thumbnail) {
+    const palette = await getThumbnailColors(media.thumbnail, signal)
+
+    if (palette.length > 0) {
+      media.hue = palette[0]
+      media.palette = palette
+    }
+  }
+
+  if (signal.aborted) throw new Error('Análisis cancelado.')
+
+  return { url, media }
 }
