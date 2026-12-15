@@ -8,6 +8,7 @@ import { analyzeMedia } from './analyze.ts'
 import { downloadMedia } from './download.ts'
 import type { AnalysisSession, DownloadJob } from '../types/session.ts'
 import { isTrustedFrontend } from './frontend.ts'
+import { readBrowserSession, saveBrowserSession } from './browser-session.ts'
 
 const sessions = new Map<number, AnalysisSession>()
 const analyses = new Map<number, AbortController>()
@@ -89,5 +90,17 @@ export function registerMediaHandlers() {
     verifySender(event)
     const job = jobs.get(event.sender.id)
     if (job?.id === jobId) job.controller.abort()
+  })
+
+  ipcMain.handle(IPC.getBrowserSession, event => {
+    verifySender(event)
+
+    return readBrowserSession(app.getPath('userData'))
+  })
+
+  ipcMain.handle(IPC.saveBrowserSession, (event, session: unknown) => {
+    verifySender(event)
+
+    return saveBrowserSession(app.getPath('userData'), session)
   })
 }
