@@ -2,6 +2,8 @@ import { app, BrowserWindow, Menu } from 'electron'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { registerMediaHandlers, watchClient } from './services/ipc.ts'
+import { FRONTEND_URL } from './constants/frontend.ts'
+import { isTrustedFrontend } from './services/frontend.ts'
 
 Menu.setApplicationMenu(null)
 
@@ -28,10 +30,12 @@ function createWindow () {
   watchClient(window.webContents)
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (event, url) => {
-    if (new URL(url).origin !== 'http://127.0.0.1:4321') event.preventDefault()
+    if (!isTrustedFrontend(url)) {
+      event.preventDefault()
+    }
   })
 
-  void window.loadURL('http://127.0.0.1:4321')
+  void window.loadURL(FRONTEND_URL)
 }
 
 app.whenReady().then(() => {

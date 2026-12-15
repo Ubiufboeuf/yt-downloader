@@ -7,20 +7,28 @@ import { canDownload } from '../../src/services/download.ts'
 import { analyzeMedia } from './analyze.ts'
 import { downloadMedia } from './download.ts'
 import type { AnalysisSession, DownloadJob } from '../types/session.ts'
+import { isTrustedFrontend } from './frontend.ts'
 
 const sessions = new Map<number, AnalysisSession>()
 const analyses = new Map<number, AbortController>()
 const jobs = new Map<number, DownloadJob>()
 const clients = new Set<number>()
 
-function verifySender(event: IpcMainInvokeEvent) {
-  // Only the local renderer's main frame may call these operations.
+function verifySender (event: IpcMainInvokeEvent) {
   const frame = event.senderFrame
-  if (!clients.has(event.sender.id) || !frame || frame.parent !== null || new URL(frame.url).origin !== 'http://127.0.0.1:4321') {
+
+  if (!clients.has(event.sender.id)) {
+    throw new Error('Cliente IPC no autorizado.')
+  }
+
+  if (!frame || frame.parent !== null) {
+    throw new Error('Frame IPC no autorizado.')
+  }
+
+  if (!isTrustedFrontend(frame.url)) {
     throw new Error('Origen IPC no autorizado.')
   }
 }
-
 export function watchClient(contents: WebContents) {
   const id = contents.id
   clients.add(id)
