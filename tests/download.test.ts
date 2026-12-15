@@ -90,7 +90,7 @@ test('downloads captured mix URLs instead of remote positions', () => {
   assert.ok(!args.includes('-I'))
 })
 
-test('rejects a selection containing an unresolved URL and deduplicates repeated URLs', () => {
+test('skips unavailable entries and deduplicates repeated URLs', () => {
   const repeated = {
     ...playlist,
     items: [
@@ -102,6 +102,12 @@ test('rejects a selection containing an unresolved URL and deduplicates repeated
   }
 
   assert.equal(canDownload(repeated, options({ scope: 'one', pick: 3 })), false)
-  assert.equal(canDownload(repeated, options()), false)
+  assert.equal(canDownload(repeated, options()), true)
+  assert.equal(getSelectedCount(repeated, options()), 1)
   assert.equal(getSelectedCount(repeated, options({ scope: 'range', range: [1, 2] })), 1)
+  assert.equal(canDownload(repeated, options({ scope: 'range', range: [3, 3] })), false)
+
+  const args = buildDownloadArgs('https://example.com/list', repeated, options())
+
+  assert.deepEqual(args.slice(args.indexOf('--') + 1), [playlist.items[0]!.url])
 })

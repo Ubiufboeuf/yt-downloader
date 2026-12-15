@@ -12,6 +12,7 @@ export default function MediaSelection ({ media, options, onChange }: SelectionP
   const total = media.count ?? media.items.length
   const isMix = media.kind === 'mix'
   const selectedCount = getSelectedCount(media, options)
+  const unavailableCount = media.items.filter(item => !item.url).length
 
   function selectItem (position: number) {
     if (scope === 'one' || scope === 'all') {
@@ -92,8 +93,16 @@ export default function MediaSelection ({ media, options, onChange }: SelectionP
       <ol class='max-h-64 space-y-0.5 overflow-y-auto rounded-2xl border bg-background/40 p-1.5'>
         {media.items.map((item, index) => {
           const position = index + 1
-          const selected = isSelected(position)
-          const color = selected ? 'bg-accent' : 'opacity-55 hover:opacity-100'
+          const unavailable = !item.url
+          const selected = !unavailable && isSelected(position)
+
+          let color = 'opacity-55 hover:opacity-100'
+
+          if (unavailable) {
+            color = 'opacity-40 cursor-not-allowed'
+          } else if (selected) {
+            color = 'bg-accent'
+          }
 
           return (
             <li key={position}>
@@ -102,11 +111,14 @@ export default function MediaSelection ({ media, options, onChange }: SelectionP
                 aria-pressed={selected}
                 onClick={() => selectItem(position)}
                 class={`grid w-full grid-cols-[2rem_64px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm transition ${color}`}
+                disabled={unavailable}
               >
                 <span class='font-mono text-xs text-muted-foreground'>{position}</span>
                 <Thumb thumbnail={item.thumbnail} hue={item.hue} class='aspect-video rounded-md' />
                 <span class='truncate font-medium'>{item.title}</span>
-                <span class='font-mono text-xs text-muted-foreground'>{item.duration}</span>
+                <span class='font-mono text-xs text-muted-foreground'>
+                  {unavailable ? 'No disponible' : item.duration}
+                </span>
               </button>
             </li>
           )
@@ -115,6 +127,13 @@ export default function MediaSelection ({ media, options, onChange }: SelectionP
           <li class='py-2 text-center text-xs text-muted-foreground'>… el mix puede seguir generándose</li>
         )}
       </ol>
+      {unavailableCount > 0 && (
+        <p class='text-xs text-muted-foreground'>
+          {unavailableCount === 1
+            ? '1 elemento no disponible se excluirá de la descarga.'
+            : `${unavailableCount} elementos no disponibles se excluirán de la descarga.`}
+        </p>
+      )}
     </Section>
   )
 }

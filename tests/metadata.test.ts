@@ -74,3 +74,22 @@ test('captures canonical YouTube URLs and valid web URLs without losing position
   assert.equal(media.items[2]?.url, 'https://example.com/video')
   assert.equal(media.items[3]?.url, undefined)
 })
+
+test('excludes unavailable YouTube entries without losing their positions', () => {
+  const media = getMedia({
+    title: 'Lista',
+    extractor_key: 'YoutubeTab',
+    entries: [
+      { id: 'aaaaaaaaaaa', title: '[Deleted video]' },
+      { id: 'bbbbbbbbbbb', title: '[Private video]' },
+      { id: 'ccccccccccc', title: 'Video privado accesible', availability: 'private' },
+      { id: 'ddddddddddd', title: 'Video público' }
+    ]
+  }, videoUrl + '&list=PLabc')
+
+  assert.equal(media.count, 4)
+  assert.equal(media.items[0]?.url, undefined)
+  assert.equal(media.items[1]?.url, undefined)
+  assert.ok(media.items[2]?.url)
+  assert.ok(media.items[3]?.url)
+})

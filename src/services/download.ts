@@ -23,7 +23,7 @@ function getSelectedUrls (media: Media, options: DownloadOptions): string[] {
   const urls: string[] = []
 
   for (const item of getSelectedItems(media, options)) {
-    if (!item.url) return []
+    if (!item.url) continue
 
     urls.push(item.url)
   }

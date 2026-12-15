@@ -73,6 +73,12 @@ function getThumbnail (info: RawMetadata): string | undefined {
 function getItemUrl (entry: RawMetadata | null, collection: RawMetadata): string | undefined {
   if (!entry) return undefined
 
+  const title = entry.title?.trim()
+
+  if (title === '[Deleted video]' || title === '[Private video]') {
+    return undefined
+  }
+
   const extractor = entry.ie_key ?? entry.extractor_key ?? entry.extractor
   const youtube = extractor?.toLowerCase() === 'youtube'
     || (!extractor && collection.extractor_key === 'YoutubeTab')

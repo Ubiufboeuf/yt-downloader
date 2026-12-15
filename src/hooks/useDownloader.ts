@@ -77,7 +77,7 @@ export function useDownloader () {
       setOptions(previous => ({
         ...previous,
         scope: result.media.kind === 'mix' ? 'range' : 'all',
-        pick: 1,
+        pick: Math.max(1, result.media.items.findIndex(item => !!item.url) + 1),
         range: [1, Math.max(1, Math.min(10, result.media.items.length))]
       }))
     } catch (error) {
