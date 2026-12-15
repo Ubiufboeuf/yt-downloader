@@ -8,7 +8,7 @@ import { analyzeMedia } from './analyze.ts'
 import { downloadMedia } from './download.ts'
 import type { AnalysisSession, DownloadJob } from '../types/session.ts'
 import { isTrustedFrontend } from './frontend.ts'
-import { readBrowserSession, saveBrowserSession } from './browser-session.ts'
+import { readBrowserSession, saveBrowserSession, resolveBrowserSession } from './browser-session.ts'
 import { getDefaultBrowser } from './default-browser.ts'
 
 const sessions = new Map<number, AnalysisSession>()
@@ -58,10 +58,21 @@ export function registerMediaHandlers () {
     const controller = new AbortController()
     analyses.set(id, controller)
     try {
-      const result = await analyzeMedia(input, controller.signal)
-      if (controller.signal.aborted || !clients.has(id)) throw new Error('Análisis cancelado.')
-      const session = { id: randomUUID(), ...result }
+      const browser = await resolveBrowserSession(app.getPath('userData'))
+      const result = await analyzeMedia(input, controller.signal, browser)
+
+      if (controller.signal.aborted || !clients.has(id)) {
+        throw new Error('Análisis cancelado.')
+      }
+
+      const session = {
+        id: randomUUID(),
+        browser,
+        ...result
+      }
+
       sessions.set(id, session)
+
       return { id: session.id, url: session.url, media: session.media }
     } finally {
       if (analyses.get(id) === controller) analyses.delete(id)
@@ -79,8 +90,20 @@ export function registerMediaHandlers () {
     const controller = new AbortController()
     jobs.set(id, { id: request.jobId, controller })
     try {
-      return await downloadMedia(session.url, session.media, request.options, app.getPath('downloads'), controller.signal, (percent, message) => {
-        if (!sender.isDestroyed()) sender.send(IPC.progress, { jobId: request.jobId, percent, message })
+      const browser = await resolveBrowserSession(app.getPath('userData'))
+
+      if (browser !== session.browser) {
+        throw new Error('La configuración de sesión ha cambiado. Vuelve a analizar el enlace.')
+      }
+
+      return await downloadMedia(session.url, session.media, request.options, app.getPath('downloads'), controller.signal, browser, (percent, message) => {
+        if (!sender.isDestroyed()) {
+          sender.send(IPC.progress, {
+            jobId: request.jobId,
+            percent,
+            message
+          })
+        }
       })
     } finally {
       jobs.delete(id)

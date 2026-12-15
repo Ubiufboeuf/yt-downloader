@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { BROWSERS } from '../../shared/browser-session.ts'
 import type { BrowserSession } from '../../shared/browser-session.ts'
+import { getDefaultBrowser } from './default-browser.ts'
 
 const FILE_NAME = 'browser-session.json'
 
@@ -72,4 +73,30 @@ export async function saveBrowserSession (directory: string, value: unknown): Pr
   }
 
   return session
+}
+
+export async function resolveBrowserSession (directory: string): Promise<string | null> {
+  const session = await readBrowserSession(directory)
+
+  if (session.mode === 'none') return null
+
+  if (session.mode === 'default') {
+    const browser = await getDefaultBrowser()
+
+    if (!browser) {
+      throw new Error('No se pudo detectar el navegador predeterminado.')
+    }
+
+    return browser
+  }
+
+  return session.profile
+    ? `${session.browser}:${session.profile}`
+    : session.browser
+}
+
+export function getBrowserSessionArgs (browser: string | null): string[] {
+  if (!browser) return []
+
+  return ['--cookies-from-browser', browser]
 }

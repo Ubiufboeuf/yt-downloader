@@ -5,6 +5,7 @@ import type { DownloadOptions } from '../../src/types/download.ts'
 import type { Media } from '../../src/types/media.ts'
 import type { DownloadResult } from '../../shared/ipc.ts'
 import { createProgressReader, FILE_PREFIX, PROGRESS_PREFIX } from './progress.ts'
+import { getBrowserSessionArgs } from './browser-session.ts'
 
 export async function downloadMedia (
   url: string,
@@ -12,6 +13,7 @@ export async function downloadMedia (
   options: DownloadOptions,
   directory: string,
   signal: AbortSignal,
+  browser: string | null,
   report: (percent: number, message: string) => void
 ): Promise<DownloadResult> {
   const { asyncSubprocess } = await import('@yt-dlx/kit')
@@ -31,6 +33,7 @@ export async function downloadMedia (
     '--print', `after_move:${FILE_PREFIX}%(filepath)s`,
     '-P', directory,
     '-o', '%(title).180B [%(id)s].%(ext)s',
+    ...getBrowserSessionArgs(browser),
     ...args
   ]
 

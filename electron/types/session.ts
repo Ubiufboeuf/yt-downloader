@@ -4,6 +4,7 @@ export interface AnalysisSession {
   id: string
   url: string
   media: Media
+  browser: string | null
 }
 
 export interface DownloadJob {

@@ -1,24 +1,34 @@
 import { getMedia, isCollectionUrl, isMixUrl, normalizeMediaUrl } from './metadata.ts'
 import { YT_DLP_JS_RUNTIME } from '../../shared/yt-dlp.ts'
+import { getBrowserSessionArgs } from './browser-session.ts'
 import type { RawMetadata } from '../types/metadata.ts'
 
-export async function analyzeMedia (input: string, signal: AbortSignal) {
+export async function analyzeMedia (input: string, signal: AbortSignal, browser: string | null) {
   const url = normalizeMediaUrl(input)
   const { asyncSubprocess, YtDlpDownloader } = await import('@yt-dlx/kit')
 
+  const isCollection = isCollectionUrl(url)
+
   let info: RawMetadata
 
-  if (isCollectionUrl(url)) {
-    // TODO(yt-dlx): incorporar el análisis de colecciones al adaptador.
+  if (isCollection || browser) {
+    // TODO(yt-dlx): incorporar colecciones y sesiones al adaptador.
     const args = [
       '--ignore-config',
       '--js-runtimes', YT_DLP_JS_RUNTIME,
-      '--flat-playlist',
-      '--yes-playlist',
-      '--dump-single-json'
+      '--dump-single-json',
+      ...getBrowserSessionArgs(browser)
     ]
 
-    if (isMixUrl(url)) args.push('--playlist-end', '25')
+    if (isCollection) {
+      args.push('--flat-playlist', '--yes-playlist')
+
+      if (isMixUrl(url)) {
+        args.push('--playlist-end', '25')
+      }
+    } else {
+      args.push('--no-playlist')
+    }
 
     args.push('--', url)
 
