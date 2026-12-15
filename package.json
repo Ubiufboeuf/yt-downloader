@@ -11,7 +11,7 @@
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/*.test.ts",
     "dev": "concurrently -k -n astro,electron \"bun run dev:web\" \"bun run dev:electron\"",
     "dev:web": "astro dev --host 127.0.0.1 --port 4321",
-    "dev:electron": "bun run build:electron && wait-on http-get://127.0.0.1:4321 && NODE_ENV=development electron .",
+    "dev:electron": "bun run build:electron && wait-on http-get://127.0.0.1:4321 && DESCARGAR_DEV=1 electron .",
     "build:electron": "bun run build:main && bun run build:preload",
     "build:main": "bun build electron/main.ts --target=node --format=esm --packages=external --outfile=dist-electron/main.js",
     "build:preload": "bun build electron/preload.ts --target=node --format=cjs --packages=external --outfile=dist-electron/preload.cjs",

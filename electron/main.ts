@@ -1,9 +1,10 @@
-import { app, BrowserWindow, Menu } from 'electron'
+import { app, BrowserWindow, Menu, protocol } from 'electron'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { registerMediaHandlers, watchClient } from './services/ipc.ts'
-import { FRONTEND_URL } from './constants/frontend.ts'
+import { IS_DEV, FRONTEND_URL } from './constants/frontend.ts'
 import { isTrustedFrontend } from './services/frontend.ts'
+import { registerFrontendProtocol } from './services/protocol.ts'
 
 Menu.setApplicationMenu(null)
 
@@ -38,7 +39,24 @@ function createWindow () {
   void window.loadURL(FRONTEND_URL)
 }
 
+if (!IS_DEV) {
+  protocol.registerSchemesAsPrivileged([
+    {
+      scheme: 'app',
+      privileges: {
+        standard: true,
+        secure: true,
+        supportFetchAPI: true
+      }
+    }
+  ])
+}
+
 app.whenReady().then(() => {
+  if (!IS_DEV) {
+    registerFrontendProtocol()
+  }
+
   registerMediaHandlers()
   createWindow()
 
