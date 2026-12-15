@@ -51,6 +51,8 @@ export function analyzeDemo (url: string): Media {
     const seconds = String(value(60, index + 2)).padStart(2, '0')
 
     return {
+      id: String(index + 1),
+      url: `https://example.com/video/${index + 1}`,
       title: itemTitle,
       duration: `${minutes}:${seconds}`,
       hue: (hue + index * 23) % 360

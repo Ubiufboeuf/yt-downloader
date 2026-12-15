@@ -62,9 +62,6 @@ export async function downloadMedia (
     throw new Error(`Se confirmaron ${files.length} de ${total} archivos. Revisa la carpeta de descargas; puede haber elementos no disponibles.`)
   }
 
-  // TODO(yt-dlx): preserve the exact playlist snapshot by downloading each
-  // captured entry URL, rather than resolving the selected positions again.
-  // YouTube mixes can change between the analysis and the download.
   // TODO(yt-dlx): inspect requested_subtitles/after_move metadata to confirm every
   // requested subtitle track. yt-dlp can succeed even when a language is unavailable.
   return { files: [...new Set(files)], directory }

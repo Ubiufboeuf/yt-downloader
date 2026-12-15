@@ -70,6 +70,27 @@ function getThumbnail (info: RawMetadata): string | undefined {
   try { return validateUrl(candidate) } catch { return undefined }
 }
 
+function getItemUrl (entry: RawMetadata | null, collection: RawMetadata): string | undefined {
+  if (!entry) return undefined
+
+  const extractor = entry.ie_key ?? entry.extractor_key ?? entry.extractor
+  const youtube = extractor?.toLowerCase() === 'youtube'
+    || (!extractor && collection.extractor_key === 'YoutubeTab')
+
+  if (youtube && entry.id && /^[a-zA-Z0-9_-]{11}$/.test(entry.id)) {
+    return `https://www.youtube.com/watch?v=${entry.id}`
+  }
+
+  const candidate = entry.webpage_url ?? entry.url
+  if (!candidate) return undefined
+
+  try {
+    return validateUrl(candidate)
+  } catch {
+    return undefined
+  }
+}
+
 export function getMedia (info: RawMetadata, url: string): Media {
   if (!info || typeof info !== 'object' || (!info.title && !Array.isArray(info.entries))) {
     throw new Error('yt-dlp no devolvió metadatos válidos.')
@@ -86,6 +107,8 @@ export function getMedia (info: RawMetadata, url: string): Media {
   if (collection && !entries.length) throw new Error('La colección no contiene elementos disponibles.')
 
   const items = entries.map((entry, index) => ({
+    id: entry?.id,
+    url: getItemUrl(entry, info),
     title: entry?.title ?? 'Elemento no disponible',
     duration: formatDuration(entry?.duration),
     hue: getHue(entry?.id ?? `${url}:${index}`),

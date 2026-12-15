@@ -1,6 +1,8 @@
 export type MediaKind = 'video' | 'playlist' | 'mix'
 
 export interface MediaItem {
+  id?: string
+  url?: string
   title: string
   duration: string
   thumbnail?: string

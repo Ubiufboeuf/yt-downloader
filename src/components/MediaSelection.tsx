@@ -58,7 +58,7 @@ export default function MediaSelection ({ media, options, onChange }: SelectionP
       />
       {isMix && (
         <p class='text-xs text-muted-foreground'>
-          Vista previa de los primeros elementos del mix. Elige uno o un rango disponible. YouTube puede cambiar el orden.
+          Vista previa de los primeros elementos del mix. Se descargará exactamente la selección mostrada.
         </p>
       )}
       {scope === 'range' && (

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { DEFAULT_DOWNLOAD_OPTIONS } from '../src/constants/download.ts'
 import { analyzeDemo } from './fixtures/demo.ts'
-import { buildCommand, canDownload, getSelectedCount, isRangeValid } from '../src/services/download.ts'
+import { buildCommand, buildDownloadArgs, canDownload, getSelectedCount, isRangeValid } from '../src/services/download.ts'
 import type { DownloadOptions } from '../src/types/download.ts'
 
 const video = analyzeDemo('https://youtube.com/watch?v=abc')
@@ -61,7 +61,8 @@ test('uses a range, valid language codes and both subtitle sources', () => {
     scope: 'range', range: [2, 4], subtitles: 'embed',
     languages: ['Español', '日本語'], autoSubtitles: true
   }))
-  assert.match(command, /-I 2:4/)
+  assert.match(command, /--no-playlist/)
+  assert.ok(command.endsWith('-- https://example.com/video/2 https://example.com/video/3 https://example.com/video/4'))
   assert.match(command, /--write-subs --write-auto-subs --sub-langs es,ja --embed-subs/)
 })
 
@@ -75,4 +76,32 @@ test('rejects forged or out-of-preview selections and unknown formats', () => {
   assert.equal(canDownload(video, options({ resolutions: ['9999p'] })), false)
   assert.equal(canDownload(video, options({ audioFormat: '--exec' })), false)
   assert.equal(canDownload(video, options({ languages: ['unknown'] })), false)
+})
+
+test('downloads captured mix URLs instead of remote positions', () => {
+  const args = buildDownloadArgs(
+    'https://youtube.com/watch?v=abc&list=RDabc',
+    mix,
+    options({ scope: 'range', range: [2, 4] })
+  )
+
+  assert.deepEqual(args.slice(args.indexOf('--') + 1), mix.items.slice(1, 4).map(item => item.url))
+  assert.ok(args.includes('--no-playlist'))
+  assert.ok(!args.includes('-I'))
+})
+
+test('rejects a selection containing an unresolved URL and deduplicates repeated URLs', () => {
+  const repeated = {
+    ...playlist,
+    items: [
+      playlist.items[0]!,
+      playlist.items[0]!,
+      { ...playlist.items[1]!, url: undefined }
+    ],
+    count: 3
+  }
+
+  assert.equal(canDownload(repeated, options({ scope: 'one', pick: 3 })), false)
+  assert.equal(canDownload(repeated, options()), false)
+  assert.equal(getSelectedCount(repeated, options({ scope: 'range', range: [1, 2] })), 1)
 })

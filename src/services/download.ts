@@ -3,16 +3,41 @@ import { YT_DLP_JS_RUNTIME } from '../../shared/yt-dlp.ts'
 import type { DownloadOptions } from '../types/download.ts'
 import type { Media } from '../types/media.ts'
 
+function getSelectedItems (media: Media, options: DownloadOptions) {
+  if (options.scope === 'one') {
+    if (!Number.isInteger(options.pick) || options.pick < 1) return []
+
+    return media.items.slice(options.pick - 1, options.pick)
+  }
+
+  if (options.scope === 'range') {
+    if (!isRangeValid(media, options)) return []
+
+    return media.items.slice(options.range[0] - 1, options.range[1])
+  }
+
+  return options.scope === 'all' && media.kind !== 'mix' ? media.items : []
+}
+
+function getSelectedUrls (media: Media, options: DownloadOptions): string[] {
+  const urls: string[] = []
+
+  for (const item of getSelectedItems(media, options)) {
+    if (!item.url) return []
+
+    urls.push(item.url)
+  }
+
+  return [...new Set(urls)]
+}
+
 export function getSelectedCount (media: Media, options: DownloadOptions): number {
-  if (media.kind === 'video' || options.scope === 'one') return 1
-  if (options.scope === 'all') return media.count ?? 0
-  const [start, end] = options.range
-  return Math.max(0, end - start + 1)
+  return media.kind === 'video' ? 1 : getSelectedUrls(media, options).length
 }
 
 export function isRangeValid (media: Media, options: DownloadOptions): boolean {
   const [start, end] = options.range
-  const limit = media.count ?? media.items.length
+  const limit = media.items.length
   return Number.isInteger(start) && Number.isInteger(end)
     && start >= 1 && end >= start && end <= limit
 }
@@ -30,10 +55,8 @@ export function canDownload (media: Media, options: DownloadOptions): boolean {
   if (options.subtitles !== 'none' && options.languages.length === 0) return false
   if (options.format === 'audio' && options.subtitles === 'embed') return false
   if (media.kind === 'video') return true
-  if (options.scope === 'range') return isRangeValid(media, options)
-  if (options.scope === 'all') return media.kind !== 'mix' && (media.count ?? 0) > 0
-  const limit = media.count ?? media.items.length
-  return Number.isInteger(options.pick) && options.pick >= 1 && options.pick <= limit
+
+  return getSelectedUrls(media, options).length > 0
 }
 
 // Shared by Electron and the command preview. All elements are individual arguments,
@@ -58,13 +81,7 @@ export function buildDownloadArgs (url: string, media: Media, options: DownloadO
     args.push('-f', selector)
   }
 
-  if (media.kind === 'video') {
-    args.push('--no-playlist')
-  } else {
-    args.push('--yes-playlist')
-    if (options.scope === 'one') args.push('-I', String(options.pick))
-    if (options.scope === 'range') args.push('-I', options.range.join(':'))
-  }
+  args.push('--no-playlist')
 
   if (options.subtitles !== 'none') {
     args.push('--write-subs')
@@ -75,7 +92,8 @@ export function buildDownloadArgs (url: string, media: Media, options: DownloadO
     if (options.subtitles === 'embed') args.push('--embed-subs')
   }
 
-  args.push('--', url)
+  args.push('--', ...(media.kind === 'video' ? [url] : getSelectedUrls(media, options)))
+  
   return args
 }
 

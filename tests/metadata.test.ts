@@ -55,3 +55,22 @@ test('normalizes bare YouTube channels to the videos tab only', () => {
   assert.equal(normalizeMediaUrl(videoUrl), videoUrl)
   assert.throws(() => getMedia({ title: 'Channel', entries: [{ _type: 'playlist' }] }, videoUrl))
 })
+
+test('captures canonical YouTube URLs and valid web URLs without losing positions', () => {
+  const media = getMedia({
+    title: 'Lista',
+    extractor_key: 'YoutubeTab',
+    entries: [
+      { id: '1BOr7K0T26U', ie_key: 'Youtube', url: '1BOr7K0T26U' },
+      null,
+      { id: 'other', webpage_url: 'https://example.com/video' },
+      { url: 'file:///tmp/test' }
+    ]
+  }, videoUrl + '&list=RDabc')
+
+  assert.equal(media.items[0]?.id, '1BOr7K0T26U')
+  assert.equal(media.items[0]?.url, 'https://www.youtube.com/watch?v=1BOr7K0T26U')
+  assert.equal(media.items[1]?.url, undefined)
+  assert.equal(media.items[2]?.url, 'https://example.com/video')
+  assert.equal(media.items[3]?.url, undefined)
+})
