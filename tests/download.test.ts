@@ -125,7 +125,7 @@ test('includes the browser session and destination in the equivalent command', (
 
   assert.ok(command.includes('--cookies-from-browser \'brave:Profile 1\''))
   assert.ok(command.includes('-P \'/home/user/Mis descargas\''))
-  assert.ok(command.includes('-o \'%(title).180B [%(id)s].%(ext)s\''))
+  assert.ok(command.includes('-o \'%(title).180B [%(id)s] [video 1080p].%(ext)s\''))
   assert.ok(command.endsWith('-- \'https://www.youtube.com/watch?v=abc\''))
 })
 
@@ -143,4 +143,28 @@ test('uses HOME only for download paths inside the home directory', () => {
   assert.ok(buildCommand(url, video, options(), { ...context, directory: '/mnt/disco/Mis descargas' }).includes('-P \'/mnt/disco/Mis descargas\''))
 
   assert.equal(buildDownloadArgs(url, video, options(), context).includes(context.directory), true)
+})
+
+test('keeps distinct output names for download modes and qualities', () => {
+  const url = 'https://example.com/video'
+  const context = { browser: null, directory: '/tmp/downloads' }
+
+  const variants = [
+    options(),
+    options({ format: 'video' }),
+    options({ format: 'audio', audioFormat: 'mp3 · 320k' }),
+    options({ format: 'audio', audioFormat: 'opus · 160k' }),
+    options({ resolutions: ['720p'] })
+  ]
+
+  const templates = variants.map(variant => {
+    const args = buildDownloadArgs(url, video, variant, context)
+
+    assert.ok(args.includes('--no-overwrites'))
+    assert.ok(args.includes('--no-post-overwrites'))
+
+    return args[args.indexOf('-o') + 1]
+  })
+
+  assert.equal(new Set(templates).size, variants.length)
 })

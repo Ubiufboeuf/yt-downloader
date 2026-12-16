@@ -60,6 +60,20 @@ export function canDownload (media: Media, options: DownloadOptions): boolean {
   return getSelectedUrls(media, options).length > 0
 }
 
+function getOutputTemplate (options: DownloadOptions): string {
+  const base = '%(title).180B [%(id)s]'
+
+  if (options.format === 'audio') {
+    const audio = options.audioFormat.replace(' · ', ' ')
+    return `${base} [audio ${audio}].%(ext)s`
+  }
+
+  const height = Math.max(...options.resolutions.map(resolution => parseInt(resolution, 10)))
+  const mode = options.format === 'video' ? 'sin audio' : 'video'
+
+  return `${base} [${mode} ${height}p].%(ext)s`
+}
+
 // Shared by Electron and the command preview. All elements are individual arguments,
 // not shell syntax. Multiple resolutions keep the original maximum-quality policy.
 export function buildDownloadArgs (url: string, media: Media, options: DownloadOptions, context?: DownloadContext): string[] {
@@ -67,6 +81,7 @@ export function buildDownloadArgs (url: string, media: Media, options: DownloadO
   const args = [
     '--ignore-config',
     '--no-overwrites',
+    '--no-post-overwrites',
     '--js-runtimes', YT_DLP_JS_RUNTIME
   ]
 
@@ -74,7 +89,7 @@ export function buildDownloadArgs (url: string, media: Media, options: DownloadO
     args.push(
       '--no-simulate',
       '-P', context.directory,
-      '-o', '%(title).180B [%(id)s].%(ext)s',
+      '-o', getOutputTemplate(options),
       ...getBrowserSessionArgs(context.browser)
     )
   }
