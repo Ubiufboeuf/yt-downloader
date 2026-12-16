@@ -2,9 +2,10 @@ import { getMedia, isCollectionUrl, isMixUrl, normalizeMediaUrl } from './metada
 import { YT_DLP_JS_RUNTIME, getBrowserSessionArgs } from '../../shared/yt-dlp.ts'
 import type { RawMetadata } from '../types/metadata.ts'
 import { getThumbnailColors } from './thumbnail-colors.ts'
+import { analyzeWithPlaylistFallback } from './playlist-fallback.ts'
 
 export async function analyzeMedia (input: string, signal: AbortSignal, browser: string | null) {
-  const url = normalizeMediaUrl(input)
+  let url = normalizeMediaUrl(input)
   const { asyncSubprocess, YtDlpDownloader } = await import('@yt-dlx/kit')
 
   const isCollection = isCollectionUrl(url)
@@ -30,16 +31,19 @@ export async function analyzeMedia (input: string, signal: AbortSignal, browser:
       args.push('--no-playlist')
     }
 
-    args.push('--', url)
+    const result = await analyzeWithPlaylistFallback(url, signal, async target => {
+      const response = await asyncSubprocess('yt-dlp', [...args, '--', target], {
+        signal,
+        killProcessTree: true
+      })
 
-    const result = await asyncSubprocess('yt-dlp', args, {
-      signal,
-      killProcessTree: true
+      if (response.type === 'error') throw response.error
+
+      return JSON.parse(response.stdout) as RawMetadata
     })
 
-    if (result.type === 'error') throw result.error
-
-    info = JSON.parse(result.stdout)
+    url = result.url
+    info = result.info
   } else {
     const adapter = new YtDlpDownloader()
 
