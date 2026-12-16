@@ -1,11 +1,28 @@
 import type { DownloadPanelProps } from '../types/components'
 import { buildCommand, canDownload, getSelectedCount } from '../services/download'
+import { useState } from 'preact/hooks'
+import { FolderOpen } from 'lucide-preact'
+import { getErrorMessage } from '../services/errors'
 import MediaSelection from './MediaSelection'
 import FormatOptions from './FormatOptions'
 import SubtitleOptions from './SubtitleOptions'
 import DownloadButton from './DownloadButton'
 
 export default function DownloadPanel ({ media, url, options, progress, downloading, status, downloadContext, onCancel, onChange, onDownload }: DownloadPanelProps) {
+  const [folderError, setFolderError] = useState('')
+
+  async function openDownloads () {
+    setFolderError('')
+
+    try {
+      if (!window.api) throw new Error('Abre la aplicación desde Electron.')
+
+      await window.api.openDownloads()
+    } catch (error) {
+      setFolderError(getErrorMessage(error))
+    }
+  }
+
   return (
     <div class='space-y-7 rounded-3xl border bg-card p-5 backdrop-blur-xl sm:p-6'>
       <fieldset disabled={downloading} class='min-w-0 space-y-7 disabled:opacity-70'>
@@ -34,6 +51,20 @@ export default function DownloadPanel ({ media, url, options, progress, download
           <button type='button' onClick={onCancel} class='w-full rounded-xl border py-2 text-sm hover:bg-muted'>
             Cancelar descarga
           </button>
+        )}
+        <button
+          type='button'
+          onClick={openDownloads}
+          class='flex w-full items-center justify-center gap-2 rounded-xl border py-2 text-sm transition hover:bg-muted'
+        >
+          <FolderOpen class='size-4' />
+          Abrir carpeta de descargas
+        </button>
+
+        {folderError && (
+          <p role='alert' class='break-words text-center text-xs text-destructive'>
+            {folderError}
+          </p>
         )}
       </div>
     </div>

@@ -16,7 +16,8 @@ const api: ElectronAPI = {
   },
   getBrowserSession: () => ipcRenderer.invoke(IPC.getBrowserSession),
   saveBrowserSession: session => ipcRenderer.invoke(IPC.saveBrowserSession, session),
-  getDefaultBrowser: () => ipcRenderer.invoke(IPC.getDefaultBrowser)
+  getDefaultBrowser: () => ipcRenderer.invoke(IPC.getDefaultBrowser),
+  openDownloads: () => ipcRenderer.invoke(IPC.openDownloads)
 }
 
 contextBridge.exposeInMainWorld('api', api)

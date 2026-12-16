@@ -1,4 +1,5 @@
-import { app, ipcMain } from 'electron'
+import { app, ipcMain, shell } from 'electron'
+import { mkdir } from 'node:fs/promises'
 import type { IpcMainInvokeEvent, WebContents } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { IPC } from '../../shared/ipc.ts'
@@ -141,5 +142,17 @@ export function registerMediaHandlers () {
     verifySender(event)
 
     return getDefaultBrowser()
+  })
+
+  ipcMain.handle(IPC.openDownloads, async event => {
+    verifySender(event)
+
+    const directory = app.getPath('downloads')
+
+    await mkdir(directory, { recursive: true })
+
+    const error = await shell.openPath(directory)
+
+    if (error) throw new Error(error)
   })
 }

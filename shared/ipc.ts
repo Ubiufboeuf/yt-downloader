@@ -11,7 +11,8 @@ export const IPC = {
   cancel: 'media:cancel',
   getBrowserSession: 'session:get',
   saveBrowserSession: 'session:save',
-  getDefaultBrowser: 'session:default-browser'
+  getDefaultBrowser: 'session:default-browser',
+  openDownloads: 'downloads:open'
 } as const
 
 export interface AnalysisResult {
@@ -47,4 +48,5 @@ export interface ElectronAPI {
   getBrowserSession: () => Promise<BrowserSession>
   saveBrowserSession: (session: BrowserSession) => Promise<BrowserSession>
   getDefaultBrowser: () => Promise<Browser | null>
+  openDownloads: () => Promise<void>
 }
