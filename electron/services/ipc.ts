@@ -79,7 +79,8 @@ export function registerMediaHandlers () {
         media: session.media,
         downloadContext: {
           browser: session.browser,
-          directory: app.getPath('downloads')
+          directory: app.getPath('downloads'),
+          homeDirectory: app.getPath('home')
         }
       }
     } finally {

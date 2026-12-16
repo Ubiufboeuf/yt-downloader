@@ -116,6 +116,22 @@ export function buildCommand (url: string, media: Media, options: DownloadOption
   if (!canDownload(media, options)) return 'Selecciona una configuración válida.'
 
   const args = buildDownloadArgs(url, media, options, context)
+  const commandArgs = args.map(quoteArgument)
 
-  return ['yt-dlp', ...args.map(quoteArgument)].join(' ')
+  if (context) {
+    const directoryIndex = args.indexOf('-P') + 1
+    commandArgs[directoryIndex] = quoteDirectory(context.directory, context.homeDirectory)
+  }
+
+  return ['yt-dlp', ...commandArgs].join(' ')
+}
+
+function quoteDirectory (directory: string, homeDirectory?: string): string {
+  if (!homeDirectory || !homeDirectory.startsWith('/') || homeDirectory === '/') return quoteArgument(directory)
+  if (directory === homeDirectory) return '"$HOME"'
+  if (!directory.startsWith(`${homeDirectory}/`)) return quoteArgument(directory)
+
+  const relativeDirectory = directory.slice(homeDirectory.length + 1)
+
+  return `"$HOME"/${quoteArgument(relativeDirectory)}`
 }

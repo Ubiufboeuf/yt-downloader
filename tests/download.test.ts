@@ -128,3 +128,19 @@ test('includes the browser session and destination in the equivalent command', (
   assert.ok(command.includes('-o \'%(title).180B [%(id)s].%(ext)s\''))
   assert.ok(command.endsWith('-- \'https://www.youtube.com/watch?v=abc\''))
 })
+
+test('uses HOME only for download paths inside the home directory', () => {
+  const url = 'https://example.com/video'
+  const context = {
+    browser: null,
+    directory: '/home/user/Mis descargas',
+    homeDirectory: '/home/user'
+  }
+
+  assert.ok(buildCommand(url, video, options(), context).includes('-P "$HOME"/\'Mis descargas\''))
+  assert.ok(buildCommand(url, video, options(), { ...context, directory: '/home/user' }).includes('-P "$HOME" '))
+  assert.ok(buildCommand(url, video, options(), { ...context, directory: '/home/user2/Downloads' }).includes('-P /home/user2/Downloads '))
+  assert.ok(buildCommand(url, video, options(), { ...context, directory: '/mnt/disco/Mis descargas' }).includes('-P \'/mnt/disco/Mis descargas\''))
+
+  assert.equal(buildDownloadArgs(url, video, options(), context).includes(context.directory), true)
+})
