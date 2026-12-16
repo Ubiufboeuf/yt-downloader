@@ -6,6 +6,13 @@ import { IS_DEV, FRONTEND_URL } from './constants/frontend.ts'
 import { isTrustedFrontend } from './services/frontend.ts'
 import { registerFrontendProtocol } from './services/protocol.ts'
 
+app.setName('Descargar')
+app.setPath('userData', join(app.getPath('appData'), 'descargar'))
+
+if (process.platform === 'linux') {
+  app.setDesktopName('yt-downloader.desktop')
+}
+
 Menu.setApplicationMenu(null)
 
 function createWindow () {
@@ -15,7 +22,7 @@ function createWindow () {
     minWidth: 360,
     minHeight: 640,
     backgroundColor: '#101014',
-    title: 'Descargar | yt-kit',
+    title: 'Descargar',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Descargar
+GenericName=Media Downloader
+GenericName[es]=Descargador multimedia
+Comment=Download videos and audio using yt-dlp
+Comment[es]=Descarga vídeos y audio mediante yt-dlp
+Exec=yt-downloader
+Icon=folder-download
+Terminal=false
+Categories=AudioVideo;
+StartupNotify=true
+StartupWMClass=yt-downloader
