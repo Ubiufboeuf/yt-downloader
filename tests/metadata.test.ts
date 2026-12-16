@@ -93,3 +93,30 @@ test('excludes unavailable YouTube entries without losing their positions', () =
   assert.ok(media.items[2]?.url)
   assert.ok(media.items[3]?.url)
 })
+
+test('detects unique video heights and separates video-only formats', () => {
+  const media = getMedia({
+    title: 'Video',
+    formats: [
+      { height: 1080, vcodec: 'vp9', acodec: 'none' },
+      { height: 1080, vcodec: 'av1', acodec: 'none' },
+      { height: 720, vcodec: 'h264', acodec: 'aac' },
+      { height: 240, vcodec: 'vp9', acodec: 'none' },
+      { height: 144, vcodec: 'none', acodec: 'opus' },
+      { height: 2160, vcodec: 'av1', has_drm: true },
+      { height: 0, vcodec: 'vp9' },
+      { height: 540, vcodec: 'images' }
+    ]
+  }, videoUrl)
+
+  assert.deepEqual(media.availableResolutions, {
+    av: ['1080p', '720p', '240p'],
+    video: ['1080p', '240p']
+  })
+})
+
+test('does not invent resolutions for incomplete metadata or collections', () => {
+  assert.equal(getMedia({ title: 'Video' }, videoUrl).availableResolutions, undefined)
+  assert.equal(getMedia({ title: 'Video', formats: [{ vcodec: 'vp9' }] }, videoUrl).availableResolutions, undefined)
+  assert.equal(getMedia({ title: 'Lista', entries: [{ title: 'Uno' }] }, videoUrl + '&list=PLabc').availableResolutions, undefined)
+})

@@ -1,5 +1,6 @@
 import type { Media, MediaKind } from '../../src/types/media.ts'
 import type { RawMetadata } from '../types/metadata.ts'
+import { MAX_RESOLUTION } from '../../src/constants/download.ts'
 
 export function validateUrl (value: string): string {
   if (typeof value !== 'string' || value.length > 8192) throw new Error('Enlace no válido.')
@@ -97,6 +98,33 @@ function getItemUrl (entry: RawMetadata | null, collection: RawMetadata): string
   }
 }
 
+function getAvailableResolutions (info: RawMetadata): Media['availableResolutions'] {
+  if (!Array.isArray(info.formats)) return undefined
+
+  const av = new Set<number>()
+  const video = new Set<number>()
+
+  for (const format of info.formats) {
+    if (!format || format.has_drm === true) continue
+    const { height, vcodec, acodec } = format
+
+    if (typeof height !== 'number' || !Number.isInteger(height)) continue
+    if (height < 1 || height > MAX_RESOLUTION) continue
+    if (!vcodec || vcodec === 'none' || vcodec === 'images') continue
+
+    av.add(height)
+    if (acodec === 'none') video.add(height)
+  }
+
+  if (!av.size) return undefined
+
+  const sort = (heights: Set<number>) => [...heights]
+    .sort((a, b) => b - a)
+    .map(height => `${height}p`)
+
+  return { av: sort(av), video: sort(video) }
+}
+
 export function getMedia (info: RawMetadata, url: string): Media {
   if (!info || typeof info !== 'object' || (!info.title && !Array.isArray(info.entries))) {
     throw new Error('yt-dlp no devolvió metadatos válidos.')
@@ -133,6 +161,7 @@ export function getMedia (info: RawMetadata, url: string): Media {
     palette: [hue, (hue + 40) % 360, (hue + 320) % 360, (hue + 180) % 360],
     thumbnail: getThumbnail(info) ?? items[0]?.thumbnail,
     count: kind === 'playlist' ? items.length : null,
-    items
+    items,
+    availableResolutions: collection ? undefined : getAvailableResolutions(info)
   }
 }

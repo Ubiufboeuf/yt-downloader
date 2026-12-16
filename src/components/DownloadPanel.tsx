@@ -29,7 +29,7 @@ export default function DownloadPanel ({ media, url, options, progress, download
         {media.kind !== 'video' && (
           <MediaSelection media={media} options={options} onChange={onChange} />
         )}
-        <FormatOptions options={options} onChange={onChange} />
+        <FormatOptions media={media} options={options} onChange={onChange} />
         <SubtitleOptions options={options} onChange={onChange} />
       </fieldset>
       <details class='group rounded-2xl bg-muted/60 px-4 py-3 text-sm'>

@@ -1,6 +1,6 @@
 import { Film, Music, VideoOff } from 'lucide-preact'
 import { AUDIO_FORMATS, RESOLUTIONS, MAX_RESOLUTION } from '../constants/download'
-import type { OptionsProps } from '../types/components'
+import type { SelectionProps } from '../types/components'
 import type { DownloadFormat } from '../types/download'
 import { useState } from 'preact/hooks'
 import { isValidResolution } from '../services/download'
@@ -8,12 +8,18 @@ import Section from './Section'
 import Segmented from './Segmented'
 import Chip from './Chip'
 
-export default function FormatOptions ({ options, onChange }: OptionsProps) {
+export default function FormatOptions ({ media, options, onChange }: SelectionProps) {
   const { format, resolutions, audioFormat } = options
   const [customResolution, setCustomResolution] = useState('')
 
-  const availableResolutions = [...new Set([...RESOLUTIONS, ...resolutions])]
-    .sort((a, b) => parseInt(b, 10) - parseInt(a, 10))
+  const detectedResolutions = format === 'video'
+    ? media.availableResolutions?.video
+    : media.availableResolutions?.av
+
+  const availableResolutions = [...new Set([
+    ...(detectedResolutions ?? RESOLUTIONS),
+    ...resolutions
+  ])].sort((a, b) => parseInt(b, 10) - parseInt(a, 10))
 
   const allSelected = availableResolutions.every(value => resolutions.includes(value))
   const customValue = `${customResolution}p`
@@ -83,6 +89,11 @@ export default function FormatOptions ({ options, onChange }: OptionsProps) {
             </button>
           )}
         >
+          <p class='text-xs text-muted-foreground'>
+            {detectedResolutions
+              ? 'Resoluciones detectadas en el contenido.'
+              : 'Resoluciones disponibles sin verificar.'}
+          </p>
           <div class='flex flex-wrap gap-2'>
             {availableResolutions.map(resolution => (
               <Chip
@@ -92,6 +103,9 @@ export default function FormatOptions ({ options, onChange }: OptionsProps) {
               >
                 {resolution}
                 {resolution === '2160p' && <span class='text-[10px] opacity-70'>4K</span>}
+                {detectedResolutions && !detectedResolutions.includes(resolution) && (
+                  <span class='text-[10px] opacity-70'>Límite</span>
+                )}
               </Chip>
             ))}
           </div>

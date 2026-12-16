@@ -22,4 +22,8 @@ export interface Media {
   palette: number[]
   count: number | null
   items: MediaItem[]
+  availableResolutions?: {
+    av: string[]
+    video: string[]
+  }
 }
