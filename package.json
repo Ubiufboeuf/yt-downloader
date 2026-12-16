@@ -1,7 +1,7 @@
 {
   "name": "@yt-dlx/downloader",
   "productName": "Descargar",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Interfaz gráfica de escritorio para yt-dlp",
   "license": "MIT",
   "private": true,
