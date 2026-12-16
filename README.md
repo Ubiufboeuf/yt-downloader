@@ -2,7 +2,7 @@
 
 Aplicación de escritorio para descargar vídeo, audio y subtítulos mediante yt-dlp y FFmpeg. Desarrollada con Electron, Astro, Preact, TypeScript, Tailwind y `@yt-dlx/kit`.
 
-Versión pública: **1.0.0** — [GitHub Releases](https://github.com/Ubiufboeuf/yt-downloader/releases/tag/v1.0.0). Software libre bajo licencia MIT.
+Versión pública: **1.0.1** — [GitHub Releases](https://github.com/Ubiufboeuf/yt-downloader/releases/tag/v1.0.1). Software libre bajo licencia MIT.
 
 La aplicación se ha empaquetado e instalado localmente en Arch Linux (`x86_64`). La publicación en AUR todavía está pendiente debido a la suspensión temporal de registros de cuentas nuevas. Por ahora no hay un paquete AUR disponible confirmado ni un binario de instalación adjunto a la release.
 
