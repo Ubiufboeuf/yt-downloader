@@ -5,7 +5,7 @@ import BrowserSessionSettings from './BrowserSessionSettings'
 
 export default function ThemeControls ({ dark, shape, onThemeToggle, onShapeChange }: ThemeControlsProps) {
   return (
-    <div class='fixed right-4 top-4 z-10 flex items-center gap-2'>
+    <div class='z-10 flex shrink-0 items-center justify-end gap-2 px-4 pt-4'>
       <div class='hidden items-center gap-0.5 rounded-full border bg-card p-1 backdrop-blur-xl sm:flex'>
         {SHAPES.map(option => {
           const color = shape === option

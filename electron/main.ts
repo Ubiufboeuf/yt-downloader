@@ -20,7 +20,7 @@ function createWindow () {
     width: 1280,
     height: 720,
     minWidth: 360,
-    minHeight: 640,
+    minHeight: 320,
     backgroundColor: '#101014',
     title: 'Descargar',
     autoHideMenuBar: true,
