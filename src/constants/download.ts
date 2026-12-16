@@ -1,6 +1,7 @@
 import type { DownloadOptions } from '../types/download.ts'
 
-export const RESOLUTIONS = ['2160p', '1440p', '1080p', '720p', '480p', '360p']
+export const RESOLUTIONS = ['2160p', '1440p', '1080p', '720p', '480p', '360p', '240p', '144p']
+export const MAX_RESOLUTION = 8192
 export const AUDIO_FORMATS = ['opus · 160k', 'm4a · 128k', 'mp3 · 320k', 'flac']
 
 export const LANGUAGES = [

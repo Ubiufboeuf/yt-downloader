@@ -168,3 +168,16 @@ test('keeps distinct output names for download modes and qualities', () => {
 
   assert.equal(new Set(templates).size, variants.length)
 })
+
+test('accepts low and custom resolutions but rejects invalid heights', () => {
+  for (const resolution of ['144p', '240p', '540p', '900p', '4320p']) {
+    const selected = options({ resolutions: [resolution] })
+
+    assert.equal(canDownload(video, selected), true)
+    assert.ok(buildCommand('https://example.com/video', video, selected).includes(`height<=${parseInt(resolution, 10)}`))
+  }
+
+  for (const resolution of ['0p', '-1p', '1.5p', '1080', '8193p', '720p+ba', '720p\n']) {
+    assert.equal(canDownload(video, options({ resolutions: [resolution] })), false)
+  }
+})

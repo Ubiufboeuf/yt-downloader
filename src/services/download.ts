@@ -1,4 +1,4 @@
-import { AUDIO_FORMATS, LANGUAGES, RESOLUTIONS } from '../constants/download.ts'
+import { AUDIO_FORMATS, LANGUAGES, MAX_RESOLUTION } from '../constants/download.ts'
 import { YT_DLP_JS_RUNTIME, getBrowserSessionArgs } from '../../shared/yt-dlp.ts'
 import type { DownloadOptions } from '../types/download.ts'
 import type { Media } from '../types/media.ts'
@@ -43,11 +43,18 @@ export function isRangeValid (media: Media, options: DownloadOptions): boolean {
     && start >= 1 && end >= start && end <= limit
 }
 
+export function isValidResolution (resolution: unknown): resolution is string {
+  if (typeof resolution !== 'string') return false
+  if (!/^[1-9]\d{0,3}p$/.test(resolution)) return false
+
+  return Number(resolution.slice(0, -1)) <= MAX_RESOLUTION
+}
+
 export function canDownload (media: Media, options: DownloadOptions): boolean {
   if (!options || !['one', 'range', 'all'].includes(options.scope)) return false
   if (!['av', 'audio', 'video'].includes(options.format)) return false
   if (!['none', 'embed', 'file'].includes(options.subtitles)) return false
-  if (!Array.isArray(options.resolutions) || !options.resolutions.every(value => RESOLUTIONS.includes(value))) return false
+  if (!Array.isArray(options.resolutions) || !options.resolutions.every(isValidResolution)) return false
   if (!AUDIO_FORMATS.includes(options.audioFormat)) return false
   if (!Array.isArray(options.languages) || !options.languages.every(value => LANGUAGES.some(language => language.label === value))) return false
   if (typeof options.autoSubtitles !== 'boolean') return false
